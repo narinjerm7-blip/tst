@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>คำนวณแนวรั้ว</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 24px auto; padding: 0 14px; line-height: 1.5; }
+    button, input { font: inherit; padding: 10px; margin: 4px 2px; }
+    button { cursor: pointer; }
+    .box { border: 1px solid #ccc; border-radius: 8px; padding: 14px; margin: 12px 0; }
+    #status { white-space: pre-line; background: #f4f6f8; padding: 12px; border-radius: 6px; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; white-space: nowrap; }
+    th { background: #f2f2f2; }
+  </style>
+</head>
+<body>
+  <h1>คำนวณแนวรั้วและจุดปักเสา</h1>
+
+  <div class="box">
+    <h2>1) เก็บพิกัดหมุด A</h2>
+    <button onclick="startCapture('A')">เริ่มเก็บหมุด A</button>
+    <span id="aInfo">ยังไม่ได้เก็บพิกัด</span>
+  </div>
+
+  <div class="box">
+    <h2>2) เก็บพิกัดหมุด B</h2>
+    <button id="startB" onclick="startCapture('B')" disabled>เริ่มเก็บหมุด B</button>
+    <span id="bInfo">ยังไม่ได้เก็บพิกัด</span>
+  </div>
+
+  <div class="box">
+    <button id="capture" onclick="captureReading()" disabled>บันทึกพิกัด 1 ครั้ง</button>
+    <div id="status">เริ่มเก็บหมุด A หรือ B แล้วกดบันทึกพิกัดจนครบหมุดละ 3 ครั้ง</div>
+  </div>
+
+  <div class="box">
+    <label for="spacing"><strong>ระยะห่างเสา (เมตร):</strong></label>
+    <input id="spacing" type="number" min="0.1" step="0.1" value="2">
+    <button onclick="calculate()">คำนวณจุดปักเสา</button>
+    <button onclick="downloadCSV()">ดาวน์โหลด CSV</button>
+    <p id="summary"></p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ลำดับ</th>
+          <th>ระยะจาก A (ม.)</th>
+          <th>ละติจูด</th>
+          <th>ลองจิจูด</th>
+          <th>แผนที่</th>
+        </tr>
+      </thead>
+      <tbody id="results"></tbody>
+    </table>
+  </div>
+
+<script>
+  const readings = { A: [], B: [] };
+  const centers = { A: null, B: null };
+  let activePoint = null;
+  let outputRows = [];
+
+  function startCapture(point) {
+    if (point === "B" && !centers.A) {
+      alert("กรุณาเก็บพิกัดหมุด A ให้ครบก่อน");
+      return;
+    }
+
+    readings[point] = [];
+    centers[point] = null;
+    activePoint = point;
+    document.getElementById("capture").disabled = false;
+    document.getElementById("status").textContent =
+      `กำลังเก็บหมุด ${point}: กด “บันทึกพิกัด 1 ครั้ง” ให้ครบ 3 ครั้ง\nแนะนำให้เว้นช่วงครั้งละ 3–5 วินาที`;
+    updatePointInfo(point);
+  }
+
+  function captureReading() {
+    if (!activePoint) return;
+    if (!navigator.geolocation) {
+      alert("เบราว์เซอร์นี้ไม่รองรับการระบุตำแหน่ง");
+      return;
+    }
+
+    document.getElementById("capture").disabled = true;
+    document.getElementById("status").textContent = "กำลังอ่านตำแหน่ง GPS...";
+
+    navigator.geolocation.getCurrentPosition(
+      position => {
+        const p = {
+          lat: position.coords.latitude,
+          lon: position.coords.longitude,
+          accuracy: position.coords.accuracy
+        };
+
+        readings[activePoint].push(p);
+        const count = readings[activePoint].length;
+
+        if (count < 3) {
+          document.getElementById("status").textContent =
+            `เก็บหมุด ${activePoint} แล้ว ${count}/3 ครั้ง\n` +
+            `ค่าความแม่นยำที่รายงาน: ประมาณ ±${p.accuracy.toFixed(1)} เมตร\n` +
+            `เว้นช่วงสักครู่ แล้วกดบันทึกครั้งถัดไป`;
+          document.getElementById("capture").disabled = false;
+          updatePointInfo(activePoint);
+          return;
+        }
+
+        const list = readings[activePoint];
+        centers[activePoint] = {
+          lat: list.reduce((sum, x) => sum + x.lat, 0) / list.length,
+          lon: list.reduce((sum, x) => sum + x.lon, 0) / list.length,
+          accuracy: list.reduce((sum, x) => sum + x.accuracy, 0) / list.length
+        };
+
+        const finished = activePoint;
+        activePoint = null;
+        document.getElementById("capture").disabled = true;
+        document.getElementById("status").textContent =
+          `เก็บหมุด ${finished} ครบ 3 ครั้งแล้ว และคำนวณพิกัดเฉลี่ยให้แล้ว`;
+        updatePointInfo(finished);
+
+        if (centers.A) document.getElementById("startB").disabled = false;
+      },
+      error => {
+        document.getElementById("status").textContent =
+          "อ่านตำแหน่งไม่สำเร็จ: " + error.message +
+          "\nตรวจสอบว่าเปิด GPS และอนุญาตให้เว็บเข้าถึงตำแหน่งแล้ว";
+        document.getElementById("capture").disabled = false;
+      },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
+    );
+  }
+
+  function updatePointInfo(point) {
+    const el = document.getElementById(point.toLowerCase() + "Info");
+    if (centers[point]) {
+      el.textContent =
+        `เฉลี่ย: ${centers[point].lat.toFixed(8)}, ${centers[point].lon.toFixed(8)} ` +
+        `(GPS รายงานความแม่นยำเฉลี่ย ±${centers[point].accuracy.toFixed(1)} ม.)`;
+    } else {
+      el.textContent = `เก็บแล้ว ${readings[point].length}/3 ครั้ง`;
+    }
+  }
+
+  function distanceMeters(a, b) {
+    const R = 6371000;
+    const rad = Math.PI / 180;
+    const dLat = (b.lat - a.lat) * rad;
+    const dLon = (b.lon - a.lon) * rad;
+    const lat1 = a.lat * rad;
+    const lat2 = b.lat * rad;
+    const h = Math.sin(dLat / 2) ** 2 +
+      Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  function bearingRadians(a, b) {
+    const rad = Math.PI / 180;
+    const lat1 = a.lat * rad;
+    const lat2 = b.lat * rad;
+    const dLon = (b.lon - a.lon) * rad;
+    return Math.atan2(
+      Math.sin(dLon) * Math.cos(lat2),
+      Math.cos(lat1) * Math.sin(lat2) -
+      Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon)
+    );
+  }
+
+  function pointAlong(a, bearing, distance) {
+    const R = 6371000;
+    const rad = Math.PI / 180;
+    const lat1 = a.lat * rad;
+    const lon1 = a.lon * rad;
+    const angularDistance = distance / R;
+
+    const lat2 = Math.asin(
+      Math.sin(lat1) * Math.cos(angularDistance) +
+      Math.cos(lat1) * Math.sin(angularDistance) * Math.cos(bearing)
+    );
+    const lon2 = lon1 + Math.atan2(
+      Math.sin(bearing) * Math.sin(angularDistance) * Math.cos(lat1),
+      Math.cos(angularDistance) - Math.sin(lat1) * Math.sin(lat2)
+    );
+
+    return { lat: lat2 / rad, lon: lon2 / rad };
+  }
+
+  function calculate() {
+    const a = centers.A;
+    const b = centers.B;
+    const spacing = Number(document.getElementById("spacing").value);
+
+    if (!a || !b) {
+      alert("กรุณาเก็บพิกัดหมุด A และ B ให้ครบก่อน");
+      return;
+    }
+    if (!Number.isFinite(spacing) || spacing <= 0) {
+      alert("กรุณาใส่ระยะห่างเสาเป็นตัวเลขที่มากกว่า 0");
+      return;
+    }
+
+    const total = distanceMeters(a, b);
+    const bearing = bearingRadians(a, b);
+    outputRows = [];
+
+    for (let d = 0, i = 0; d < total; d += spacing, i++) {
+      outputRows.push({ index: i + 1, distance: d, ...pointAlong(a, bearing, d) });
+    }
+
+    // เพิ่มหมุด B เป็นจุดสุดท้ายเสมอ แม้ระยะที่เหลือจะไม่ครบช่วงเสา
+    outputRows.push({
+      index: outputRows.length + 1,
+      distance: total,
+      lat: b.lat,
+      lon: b.lon
+    });
+
+    const body = document.getElementById("results");
+    body.innerHTML = outputRows.map(row => {
+      const lat = row.lat.toFixed(8);
+      const lon = row.lon.toFixed(8);
+      const mapUrl = `https://www.google.com/maps?q=${row.lat},${row.lon}`;
+      return `<tr>
+        <td>${row.index}</td>
+        <td>${row.distance.toFixed(2)}</td>
+        <td>${lat}</td>
+        <td>${lon}</td>
+        <td><a href="${mapUrl}" target="_blank" rel="noopener">เปิดแผนที่</a></td>
+      </tr>`;
+    }).join("");
+
+    document.getElementById("summary").textContent =
+      `ระยะจาก A ถึง B ประมาณ ${total.toFixed(2)} เมตร · มีจุดทั้งหมด ${outputRows.length} จุด ` +
+      `(รวมจุด A และ B)`;
+  }
+
+  function downloadCSV() {
+    if (!outputRows.length) {
+      alert("กรุณาคำนวณจุดปักเสาก่อน");
+      return;
+    }
+
+    const lines = [
+      "ลำดับ,ระยะจาก A (เมตร),ละติจูด,ลองจิจูด",
+      ...outputRows.map(row =>
+        `${row.index},${row.distance.toFixed(2)},${row.lat.toFixed(8)},${row.lon.toFixed(8)}`
+      )
+    ];
+
+    const blob = new Blob(["\uFEFF" + lines.join("\n")], {
+      type: "text/csv;charset=utf-8"
+    });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "fence-points.csv";
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+</script>
+</body>
+</html>
