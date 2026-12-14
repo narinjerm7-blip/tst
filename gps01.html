@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>วางแนวรั้ว</title>
+  <title>ปักแนวรั้วและกำหนดระยะเสา</title>
 
   <link rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
@@ -12,27 +12,27 @@
     * { box-sizing: border-box; }
 
     body {
-      font-family: system-ui, sans-serif;
       margin: 0;
       padding: 14px;
       color: #172033;
       background: #f4f6f8;
+      font-family: system-ui, sans-serif;
     }
 
     .app {
       max-width: 1500px;
       margin: auto;
-      background: white;
-      border-radius: 12px;
       padding: 14px;
+      background: #fff;
+      border-radius: 12px;
     }
 
-    h1 { font-size: 1.35rem; margin: 0 0 5px; }
+    h1 { font-size: 1.35rem; margin: 0 0 6px; }
     h2 { font-size: 1.1rem; margin: 0 0 10px; }
 
     .muted { color: #596579; font-size: .92rem; }
 
-    .toolbar, .controls {
+    .controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -42,77 +42,100 @@
 
     button, input {
       font: inherit;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 8px;
     }
 
     button {
       border: 0;
-      background: #285fe8;
       color: #fff;
+      background: #285fe8;
       cursor: pointer;
     }
 
-    button.secondary { background: #344256; }
-    button.green { background: #16834a; }
     button:disabled { opacity: .55; cursor: not-allowed; }
+    button.secondary { background: #344256; }
 
-    input { border: 1px solid #aab3c0; width: 110px; }
+    input {
+      width: 100px;
+      border: 1px solid #aab3c0;
+    }
 
     #status {
-      background: #eef3f8;
-      border-radius: 8px;
-      padding: 10px;
-      white-space: pre-line;
       min-height: 42px;
       margin: 10px 0;
+      padding: 10px;
+      border-radius: 8px;
+      background: #eef3f8;
+      white-space: pre-line;
     }
 
     #map {
+      width: 100%;
       height: 72vh;
       min-height: 440px;
-      width: 100%;
-      border-radius: 10px;
       border: 1px solid #bbc3ce;
+      border-radius: 10px;
       background: #e7ebef;
     }
 
     .card {
+      margin: 14px 0;
+      padding: 12px;
       border: 1px solid #d4dae2;
       border-radius: 10px;
-      padding: 12px;
-      margin: 14px 0;
     }
 
     .table-wrap { overflow-x: auto; }
 
     table {
-      border-collapse: collapse;
       width: 100%;
       margin-top: 8px;
+      border-collapse: collapse;
     }
 
     th, td {
-      border: 1px solid #d4dae2;
       padding: 8px;
+      border: 1px solid #d4dae2;
       text-align: left;
       white-space: nowrap;
     }
 
     th { background: #eef2f6; }
 
+    /* ปุ่มปักจุดที่อยู่บนแผนที่ */
+    .map-actions {
+      display: flex;
+      gap: 7px;
+      padding: 8px;
+      border: 1px solid #c4cbd4;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .96);
+      box-shadow: 0 1px 5px #5555;
+    }
+
+    .map-actions button {
+      padding: 9px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .map-actions .point1 { background: #16834a; }
+    .map-actions .point2 { background: #285fe8; }
+
     .distance-label {
-      background: transparent;
       border: 0;
+      background: transparent;
     }
 
     .distance-label span {
       display: block;
       width: 78px;
       padding: 3px 4px;
-      border-radius: 5px;
-      background: white;
       border: 1px solid #333;
+      border-radius: 5px;
+      background: #fff;
       color: #111;
       text-align: center;
       font-size: 12px;
@@ -135,40 +158,34 @@
         border: 0 !important;
       }
 
-      .leaflet-control-zoom { display: none !important; }
+      .leaflet-control-zoom,
+      .leaflet-control-attribution,
+      .map-actions { display: none !important; }
     }
   </style>
 </head>
 
 <body>
 <div class="app">
-  <h1>วางแนวรั้วและกำหนดระยะเสา</h1>
-  <div class="muted">
-    เก็บตำแหน่ง GPS หมุดละ 3 ครั้ง ระบบเฉลี่ยพิกัดให้ แล้ววาดแนวเส้นตรงระหว่างหมุด
-  </div>
+  <h1>ปักแนวรั้วและกำหนดระยะเสา</h1>
+  <p class="muted">
+    กดปุ่มปักจุดบนแผนที่ขณะยืนอยู่ ณ ตำแหน่งนั้น แอปจะอ่าน GPS 3 ครั้งแล้วเฉลี่ยพิกัด
+  </p>
 
-  <div class="toolbar">
-    <button id="btnA" class="green">📍 เก็บตำแหน่งหมุดที่ 1 (3 ครั้ง)</button>
-    <button id="btnB" disabled>📍 เก็บตำแหน่งหมุดที่ 2 (3 ครั้ง)</button>
-    <button id="myLocation" class="secondary">ตำแหน่งของฉัน</button>
-  </div>
-
-  <div class="card">
-    <div id="infoA">หมุดที่ 1: ยังไม่ได้เก็บ</div>
-    <div id="infoB" style="margin-top:6px">หมุดที่ 2: ยังไม่ได้เก็บ</div>
-  </div>
-
-  <div id="status">พร้อมเริ่มเก็บตำแหน่งหมุดที่ 1</div>
+  <div id="status">พร้อมปักจุด 1</div>
 
   <div class="controls">
     <label for="spacing"><strong>ระยะห่างเสา (เมตร):</strong></label>
     <input id="spacing" type="number" min="0.1" step="0.1" value="2">
     <button id="calcBtn">แสดงจุดเสา</button>
-    <button id="csvBtn" class="secondary">ดาวน์โหลดพิกัด CSV</button>
+    <button id="zoomBtn" class="secondary">ซูมดูช่วงเสาแรก</button>
+    <button id="csvBtn" class="secondary">ดาวน์โหลด CSV</button>
     <button id="printBtn" class="secondary">พิมพ์ / บันทึกแผนที่ A3</button>
   </div>
 
   <div id="summary" class="muted"></div>
+  <p id="infoA" class="muted">จุด 1: ยังไม่ได้เก็บ</p>
+  <p id="infoB" class="muted">จุด 2: ยังไม่ได้เก็บ</p>
 
   <div id="map"></div>
 
@@ -179,7 +196,7 @@
         <thead>
           <tr>
             <th>ลำดับ</th>
-            <th>ระยะจากหมุด 1 (ม.)</th>
+            <th>ระยะจากจุด 1 (ม.)</th>
             <th>ละติจูด</th>
             <th>ลองจิจูด</th>
             <th>แผนที่</th>
@@ -191,41 +208,75 @@
   </section>
 
   <p class="muted">
-    แผนที่ดาวเทียมและ GPS ต้องใช้อินเทอร์เน็ต และต้องเปิดเว็บผ่าน HTTPS พร้อมอนุญาตการเข้าถึงตำแหน่ง
-    GPS โทรศัพท์อาจคลาดเคลื่อนได้ ควรตรวจตำแหน่งจริงก่อนปักเสา
+    ต้องเปิดเว็บผ่าน HTTPS และอนุญาตตำแหน่งให้เบราว์เซอร์ แผนที่ดาวเทียมต้องใช้อินเทอร์เน็ต
+    GPS โทรศัพท์อาจคลาดเคลื่อน ควรตรวจตำแหน่งจริงก่อนปักเสา
   </p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-  const saved = {
-    A: { samples: [], point: null },
-    B: { samples: [], point: null }
-  };
-
-  let isCapturing = false;
+  const points = { A: null, B: null };
   let postPoints = [];
+  let busy = false;
 
   const statusEl = document.getElementById("status");
-  const btnA = document.getElementById("btnA");
-  const btnB = document.getElementById("btnB");
+  const infoA = document.getElementById("infoA");
+  const infoB = document.getElementById("infoB");
 
-  // ภาพถ่ายดาวเทียม Esri ตามรูปตัวอย่าง
-  const map = L.map("map").setView([15.0, 101.0], 6);
+  // ภาพถ่ายดาวเทียม Esri
+  const map = L.map("map", { maxZoom: 21 }).setView([15, 101], 6);
 
   L.tileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     {
-      maxZoom: 19,
+      maxZoom: 21,
+      maxNativeZoom: 19,
       attribution: "Tiles &copy; Esri"
     }
   ).addTo(map);
 
-  // ชั้นข้อมูลหมุด เส้น และจุดเสา
   const drawingLayer = L.featureGroup().addTo(map);
 
-  function setStatus(text) {
-    statusEl.textContent = text;
+  // สร้างปุ่มปักจุดไว้บนแผนที่
+  const MapActionControl = L.Control.extend({
+    options: { position: "topright" },
+
+    onAdd: function() {
+      const box = L.DomUtil.create("div", "map-actions");
+
+      const buttonA = L.DomUtil.create("button", "point1", box);
+      buttonA.type = "button";
+      buttonA.textContent = points.A ? "✓ จุด 1" : "📍 ปักจุด 1";
+      buttonA.addEventListener("click", () => capturePoint("A"));
+
+      const buttonB = L.DomUtil.create("button", "point2", box);
+      buttonB.type = "button";
+      buttonB.textContent = points.B ? "✓ จุด 2" : "📍 ปักจุด 2";
+      buttonB.disabled = !points.A || busy;
+      buttonB.addEventListener("click", () => capturePoint("B"));
+
+      L.DomEvent.disableClickPropagation(box);
+      L.DomEvent.disableScrollPropagation(box);
+
+      this.buttonA = buttonA;
+      this.buttonB = buttonB;
+      return box;
+    },
+
+    updateButtons: function() {
+      if (!this.buttonA || !this.buttonB) return;
+      this.buttonA.textContent = points.A ? "✓ จุด 1" : "📍 ปักจุด 1";
+      this.buttonB.textContent = points.B ? "✓ จุด 2" : "📍 ปักจุด 2";
+      this.buttonA.disabled = busy;
+      this.buttonB.disabled = !points.A || busy;
+    }
+  });
+
+  const mapActionControl = new MapActionControl();
+  map.addControl(mapActionControl);
+
+  function setStatus(message) {
+    statusEl.textContent = message;
   }
 
   function wait(ms) {
@@ -235,13 +286,17 @@
   function readGPS() {
     return new Promise((resolve, reject) => {
       navigator.geolocation.getCurrentPosition(
-        pos => resolve({
-          lat: pos.coords.latitude,
-          lon: pos.coords.longitude,
-          accuracy: pos.coords.accuracy
+        position => resolve({
+          lat: position.coords.latitude,
+          lon: position.coords.longitude,
+          accuracy: position.coords.accuracy
         }),
         reject,
-        { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 }
+        {
+          enableHighAccuracy: true,
+          maximumAge: 0,
+          timeout: 30000
+        }
       );
     });
   }
@@ -255,7 +310,7 @@
   }
 
   async function capturePoint(name) {
-    if (isCapturing) return;
+    if (busy) return;
 
     if (!window.isSecureContext) {
       setStatus("ต้องเปิดเว็บผ่าน HTTPS ของ GitHub Pages เพื่อใช้ GPS");
@@ -267,70 +322,74 @@
       return;
     }
 
-    if (name === "B" && !saved.A.point) {
-      setStatus("กรุณาเก็บหมุดที่ 1 ให้ครบก่อน");
+    if (name === "B" && !points.A) {
+      setStatus("กรุณาปักจุด 1 ให้ครบก่อน");
       return;
     }
 
-    isCapturing = true;
-    saved[name] = { samples: [], point: null };
+    busy = true;
+    mapActionControl.updateButtons();
     postPoints = [];
-
-    if (name === "A") {
-      saved.B = { samples: [], point: null };
-      document.getElementById("infoB").textContent = "หมุดที่ 2: ยังไม่ได้เก็บ";
-      btnB.disabled = true;
-    }
-
     document.getElementById("results").replaceChildren();
     document.getElementById("summary").textContent = "";
-    document.getElementById("info" + name).textContent = "กำลังอ่านตำแหน่ง...";
-    btnA.disabled = true;
-    btnB.disabled = true;
+
+    if (name === "A") {
+      points.A = null;
+      points.B = null;
+      infoA.textContent = "จุด 1: กำลังอ่าน GPS...";
+      infoB.textContent = "จุด 2: ยังไม่ได้เก็บ";
+    } else {
+      points.B = null;
+      infoB.textContent = "จุด 2: กำลังอ่าน GPS...";
+    }
+
+    drawSavedPoints();
+
+    const samples = [];
 
     try {
       for (let i = 0; i < 3; i++) {
-        setStatus(`กำลังอ่านตำแหน่งหมุด ${name === "A" ? "ที่ 1" : "ที่ 2"} ครั้งที่ ${i + 1}/3 — กรุณายืนนิ่ง`);
-        const p = await readGPS();
-        saved[name].samples.push(p);
+        setStatus(`กำลังอ่าน GPS จุด ${name} ครั้งที่ ${i + 1} จาก 3 — กรุณายืนนิ่ง`);
+        const reading = await readGPS();
+        samples.push(reading);
 
         setStatus(
-          `อ่านตำแหน่งได้ ${i + 1}/3 ครั้ง\n` +
-          `ความแม่นยำ GPS ที่รายงานล่าสุดประมาณ ±${p.accuracy.toFixed(1)} เมตร`
+          `อ่าน GPS จุด ${name} ได้ ${i + 1}/3 ครั้ง\n` +
+          `ความแม่นยำที่ GPS รายงานล่าสุดประมาณ ±${reading.accuracy.toFixed(1)} เมตร`
         );
 
-        if (i < 2) await wait(2500);
+        if (i < 2) await wait(2000);
       }
 
-      saved[name].point = average(saved[name].samples);
-      const p = saved[name].point;
-      const number = name === "A" ? "1" : "2";
+      points[name] = average(samples);
+      const point = points[name];
+      const label = name === "A" ? "จุด 1" : "จุด 2";
+      const info = name === "A" ? infoA : infoB;
 
-      document.getElementById("info" + name).textContent =
-        `หมุดที่ ${number}: ${p.lat.toFixed(8)}, ${p.lon.toFixed(8)} ` +
-        `(GPS รายงานความแม่นยำเฉลี่ยประมาณ ±${p.accuracy.toFixed(1)} ม.)`;
+      info.textContent =
+        `${label}: ${point.lat.toFixed(8)}, ${point.lon.toFixed(8)} ` +
+        `(GPS รายงานความแม่นยำเฉลี่ยประมาณ ±${point.accuracy.toFixed(1)} ม.)`;
 
-      if (saved.A.point && saved.B.point) {
-        drawBaseLine();
-        setStatus("เก็บครบ 2 หมุดแล้ว วาดเส้นตรงเชื่อมหมุดทั้งสองบนแผนที่แล้ว");
+      drawSavedPoints();
+
+      if (points.A && points.B) {
+        setStatus("เก็บครบทั้ง 2 จุดแล้ว เส้นตรงเชื่อมจุดจะแสดงบนแผนที่");
       } else {
-        drawAvailablePins();
-        map.setView([p.lat, p.lon], 18);
-        setStatus(`เก็บหมุดที่ ${number} ครบ 3 ครั้งและแสดงบนแผนที่แล้ว`);
+        map.setView([point.lat, point.lon], 19);
+        setStatus(`${label} ครบ 3 ครั้งแล้ว เฉลี่ยพิกัดและแสดงบนแผนที่แล้ว`);
       }
     } catch (error) {
       let message = "อ่านตำแหน่งไม่สำเร็จ";
-      if (error.code === 1) message = "ไม่ได้รับอนุญาตตำแหน่ง กรุณาเปิดสิทธิ์ Location ให้เว็บไซต์";
+      if (error.code === 1) message = "ไม่ได้อนุญาตตำแหน่ง กรุณาเปิด Location ให้เว็บไซต์";
       if (error.code === 2) message = "หาตำแหน่งไม่พบ กรุณาเปิด GPS และลองในบริเวณโล่ง";
-      if (error.code === 3) message = "รอรับตำแหน่งนานเกินไป กรุณาลองใหม่";
+      if (error.code === 3) message = "รอรับตำแหน่งนานเกินไป กรุณาลองอีกครั้ง";
 
       setStatus(message);
-      document.getElementById("info" + name).textContent =
-        `เก็บไม่ครบ (${saved[name].samples.length}/3 ครั้ง) — กดปุ่มอีกครั้งเพื่อลองใหม่`;
+      if (name === "A") infoA.textContent = "จุด 1: เก็บไม่สำเร็จ กดปุ่มบนแผนที่เพื่อลองใหม่";
+      else infoB.textContent = "จุด 2: เก็บไม่สำเร็จ กดปุ่มบนแผนที่เพื่อลองใหม่";
     } finally {
-      isCapturing = false;
-      btnA.disabled = false;
-      btnB.disabled = !saved.A.point;
+      busy = false;
+      mapActionControl.updateButtons();
     }
   }
 
@@ -357,30 +416,31 @@
     };
   }
 
-  function addPin(point, label, color) {
+  function addPointMarker(point, label, color) {
     L.circleMarker([point.lat, point.lon], {
       radius: 9,
       color: "#fff",
       weight: 2,
       fillColor: color,
       fillOpacity: 1
-    }).bindTooltip(label, {
+    })
+    .bindTooltip(label, {
       permanent: true,
       direction: "top",
       offset: [0, -8]
-    }).addTo(drawingLayer);
+    })
+    .addTo(drawingLayer);
   }
 
-  function drawAvailablePins() {
+  function drawSavedPoints() {
     drawingLayer.clearLayers();
 
-    if (saved.A.point) addPin(saved.A.point, "หมุด 1", "#16834a");
-    if (saved.B.point) addPin(saved.B.point, "หมุด 2", "#285fe8");
+    if (points.A) addPointMarker(points.A, "จุด 1", "#16834a");
+    if (points.B) addPointMarker(points.B, "จุด 2", "#285fe8");
 
-    if (saved.A.point && saved.B.point) {
+    if (points.A && points.B) {
       L.polyline(
-        [[saved.A.point.lat, saved.A.point.lon],
-         [saved.B.point.lat, saved.B.point.lon]],
+        [[points.A.lat, points.A.lon], [points.B.lat, points.B.lon]],
         { color: "#f02020", weight: 5 }
       ).addTo(drawingLayer);
 
@@ -390,57 +450,51 @@
     setTimeout(() => map.invalidateSize(), 250);
   }
 
-  function drawBaseLine() {
-    drawAvailablePins();
-  }
-
   function calculatePosts() {
-    const a = saved.A.point;
-    const b = saved.B.point;
-    const spacing = Number(document.getElementById("spacing").value);
-
-    if (!a || !b) {
-      setStatus("กรุณาเก็บหมุดทั้งสองจุดให้ครบก่อน");
+    if (!points.A || !points.B) {
+      setStatus("กรุณาปักจุด 1 และจุด 2 ให้ครบก่อน");
       return;
     }
 
+    const spacing = Number(document.getElementById("spacing").value);
     if (!Number.isFinite(spacing) || spacing <= 0) {
       setStatus("กรุณาใส่ระยะห่างเสาเป็นตัวเลขมากกว่า 0");
       return;
     }
 
-    const total = distanceMeters(a, b);
+    const total = distanceMeters(points.A, points.B);
     if (total < 0.01) {
-      setStatus("พิกัดหมุดทั้งสองซ้ำหรือใกล้กันเกินไป กรุณาเก็บตำแหน่งใหม่");
+      setStatus("พิกัดสองจุดใกล้หรือซ้ำกันเกินไป กรุณาปักจุดใหม่");
       return;
     }
 
     postPoints = [];
-    const intervals = Math.floor(total / spacing);
+    const fullIntervals = Math.floor(total / spacing);
 
-    for (let i = 0; i <= intervals; i++) {
-      const d = i * spacing;
+    for (let i = 0; i <= fullIntervals; i++) {
+      const distance = i * spacing;
       postPoints.push({
         index: i + 1,
-        distance: d,
-        ...pointAtDistance(a, b, d, total)
+        distance,
+        ...pointAtDistance(points.A, points.B, distance, total)
       });
     }
 
     const last = postPoints[postPoints.length - 1];
+
     if (Math.abs(total - last.distance) > 0.01) {
       postPoints.push({
         index: postPoints.length + 1,
         distance: total,
-        lat: b.lat,
-        lon: b.lon
+        lat: points.B.lat,
+        lon: points.B.lon
       });
     } else {
       postPoints[postPoints.length - 1] = {
         index: postPoints.length,
         distance: total,
-        lat: b.lat,
-        lon: b.lon
+        lat: points.B.lat,
+        lon: points.B.lon
       };
     }
 
@@ -448,58 +502,55 @@
     showTable();
 
     document.getElementById("summary").textContent =
-      `ระยะหมุด 1 ถึงหมุด 2 ประมาณ ${total.toFixed(2)} ม. · ` +
+      `ระยะระหว่างจุดประมาณ ${total.toFixed(2)} ม. · ` +
       `ระยะเสาที่กำหนด ${spacing} ม. · รวม ${postPoints.length} จุด`;
+
     setStatus("แสดงจุดเสาและระยะระหว่างจุดบนแผนที่แล้ว");
   }
 
   function drawPostPoints() {
     drawingLayer.clearLayers();
 
-    const a = saved.A.point;
-    const b = saved.B.point;
-
-    // เส้นตรงเชื่อมหมุดทั้งสอง
     L.polyline(
-      [[a.lat, a.lon], [b.lat, b.lon]],
+      [[points.A.lat, points.A.lon], [points.B.lat, points.B.lon]],
       { color: "#f02020", weight: 5 }
     ).addTo(drawingLayer);
 
-    addPin(a, "หมุด 1", "#16834a");
-    addPin(b, "หมุด 2", "#285fe8");
+    addPointMarker(points.A, "จุด 1", "#16834a");
+    addPointMarker(points.B, "จุด 2", "#285fe8");
 
-    // จุดเสาระหว่างหมุด
-    postPoints.forEach((p, i) => {
-      if (i > 0 && i < postPoints.length - 1) {
-        L.circleMarker([p.lat, p.lon], {
+    postPoints.forEach((point, index) => {
+      if (index > 0 && index < postPoints.length - 1) {
+        L.circleMarker([point.lat, point.lon], {
           radius: 6,
           color: "#fff",
           weight: 2,
           fillColor: "#f02020",
           fillOpacity: 1
-        }).bindTooltip(`เสา ${p.index}`, {
+        })
+        .bindTooltip(`เสา ${point.index}`, {
           permanent: true,
           direction: "top",
           offset: [0, -6]
-        }).addTo(drawingLayer);
+        })
+        .addTo(drawingLayer);
       }
     });
 
-    // ป้ายระยะกึ่งกลางช่วงเสา
     for (let i = 1; i < postPoints.length; i++) {
       const before = postPoints[i - 1];
       const after = postPoints[i];
-      const midpoint = [
+      const middle = [
         (before.lat + after.lat) / 2,
         (before.lon + after.lon) / 2
       ];
-      const segment = after.distance - before.distance;
+      const distance = after.distance - before.distance;
 
-      L.marker(midpoint, {
+      L.marker(middle, {
         interactive: false,
         icon: L.divIcon({
           className: "distance-label",
-          html: `<span>${segment.toFixed(2)} ม.</span>`,
+          html: `<span>${distance.toFixed(2)} ม.</span>`,
           iconSize: [86, 28],
           iconAnchor: [43, 14]
         })
@@ -510,53 +561,71 @@
     setTimeout(() => map.invalidateSize(), 250);
   }
 
+  function zoomToFirstGap() {
+    if (postPoints.length < 2) {
+      setStatus("กำหนดระยะเสาและกด “แสดงจุดเสา” ก่อน");
+      return;
+    }
+
+    const first = postPoints[0];
+    const second = postPoints[1];
+    const middle = [
+      (first.lat + second.lat) / 2,
+      (first.lon + second.lon) / 2
+    ];
+
+    map.setView(middle, 21);
+    setTimeout(() => map.invalidateSize(), 250);
+    setStatus("ซูมไปยังช่วงเสาแรกแล้ว ใช้ปุ่ม + บนแผนที่เพื่อซูมเพิ่มได้");
+  }
+
   function showTable() {
     const tbody = document.getElementById("results");
     tbody.replaceChildren();
 
-    postPoints.forEach(p => {
+    postPoints.forEach(point => {
       const tr = document.createElement("tr");
-      const values = [
-        p.index,
-        p.distance.toFixed(2),
-        p.lat.toFixed(8),
-        p.lon.toFixed(8)
-      ];
 
-      values.forEach(value => {
+      [
+        point.index,
+        point.distance.toFixed(2),
+        point.lat.toFixed(8),
+        point.lon.toFixed(8)
+      ].forEach(value => {
         const td = document.createElement("td");
         td.textContent = value;
         tr.appendChild(td);
       });
 
-      const tdMap = document.createElement("td");
+      const td = document.createElement("td");
       const link = document.createElement("a");
-      link.href = `https://www.google.com/maps?q=${p.lat},${p.lon}`;
+      link.href = `https://www.google.com/maps?q=${point.lat},${point.lon}`;
       link.target = "_blank";
       link.rel = "noopener";
       link.textContent = "เปิดแผนที่";
-      tdMap.appendChild(link);
-      tr.appendChild(tdMap);
+      td.appendChild(link);
+      tr.appendChild(td);
       tbody.appendChild(tr);
     });
   }
 
   function downloadCSV() {
     if (!postPoints.length) {
-      setStatus("กดแสดงจุดเสาก่อนดาวน์โหลด CSV");
+      setStatus("กด “แสดงจุดเสา” ก่อนดาวน์โหลด CSV");
       return;
     }
 
-    const lines = [
-      "ลำดับ,ระยะจากหมุด 1 (เมตร),ละติจูด,ลองจิจูด",
+    const rows = [
+      "ลำดับ,ระยะจากจุด 1 (เมตร),ละติจูด,ลองจิจูด",
       ...postPoints.map(p =>
         `${p.index},${p.distance.toFixed(2)},${p.lat.toFixed(8)},${p.lon.toFixed(8)}`
       )
     ];
 
-    const blob = new Blob(["\uFEFF" + lines.join("\n")], {
+    const blob = new Blob(["\uFEFF" + rows.join("\n")], {
       type: "text/csv;charset=utf-8"
     });
+
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -565,41 +634,18 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function showMyLocation() {
-    if (!navigator.geolocation) {
-      setStatus("เบราว์เซอร์นี้ใช้ GPS ไม่ได้");
-      return;
-    }
-
-    setStatus("กำลังค้นหาตำแหน่งของคุณ...");
-    navigator.geolocation.getCurrentPosition(
-      pos => {
-        const point = [pos.coords.latitude, pos.coords.longitude];
-        map.setView(point, 18);
-        setStatus(`ตำแหน่งปัจจุบัน: ${point[0].toFixed(8)}, ${point[1].toFixed(8)}`);
-      },
-      error => {
-        setStatus(error.code === 1
-          ? "ไม่ได้อนุญาตให้เข้าถึงตำแหน่ง"
-          : "ค้นหาตำแหน่งไม่สำเร็จ กรุณาเปิด GPS และลองอีกครั้ง");
-      },
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 }
-    );
-  }
-
   function printMap() {
-    if (!saved.A.point || !saved.B.point) {
-      setStatus("เก็บหมุดทั้งสองจุดก่อนพิมพ์แผนที่");
+    if (!points.A || !points.B) {
+      setStatus("ปักจุด 1 และจุด 2 ก่อนพิมพ์แผนที่");
       return;
     }
+
     map.invalidateSize();
     setTimeout(() => window.print(), 500);
   }
 
-  btnA.addEventListener("click", () => capturePoint("A"));
-  btnB.addEventListener("click", () => capturePoint("B"));
-  document.getElementById("myLocation").addEventListener("click", showMyLocation);
   document.getElementById("calcBtn").addEventListener("click", calculatePosts);
+  document.getElementById("zoomBtn").addEventListener("click", zoomToFirstGap);
   document.getElementById("csvBtn").addEventListener("click", downloadCSV);
   document.getElementById("printBtn").addEventListener("click", printMap);
 
