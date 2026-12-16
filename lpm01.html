@@ -4,7 +4,7 @@
 <title>ฐานข้อมูลแผนที่ท้องถิ่น</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Noto Sans Thai',sans-serif;font-size:15px}
+:root{--th:46vh}*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Noto Sans Thai',sans-serif;font-size:15px}
 #map{position:fixed;inset:0;background:#e5e7eb linear-gradient(#cbd5e1 1px,transparent 1px),linear-gradient(90deg,#cbd5e1 1px,transparent 1px);background-size:40px 40px}
 .bar{position:fixed;top:8px;left:8px;right:8px;z-index:1000;display:flex;gap:6px}
 .bar input{flex:1;padding:10px 12px;border:0;border-radius:10px;box-shadow:0 2px 8px #0003;font-size:15px}
@@ -23,7 +23,7 @@ button.g{background:#64748b}button.r{background:#dc2626}button.ok{background:#16
 #fab{position:fixed;right:14px;bottom:20px;width:56px;height:56px;border-radius:50%;font-size:30px;padding:0;z-index:1000;display:none;align-items:center;justify-content:center;box-shadow:0 3px 10px #0005}
 #fabm{position:fixed;right:14px;bottom:88px;z-index:1000;display:none;flex-direction:column;gap:8px;align-items:flex-end}
 #fabm button{box-shadow:0 2px 8px #0004;padding:10px 14px;font-size:15px}
-.leaflet-bottom.leaflet-right{margin-bottom:84px}
+.leaflet-top.leaflet-right{margin-top:56px}.leaflet-bottom.leaflet-left{margin-bottom:64px}
 #planp,#planv{position:fixed;left:8px;background:#fff;border-radius:12px;box-shadow:0 2px 12px #0004;padding:12px;z-index:1500;display:none;width:320px;max-width:88vw;overflow:auto}
 #planp{top:56px;max-height:calc(100vh - 70px)}#planv{top:50%;transform:translateY(-50%);max-height:70vh}#pl{max-height:38vh;overflow:auto}
 .th{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#e2e8f0;cursor:pointer}.ib{position:relative;display:inline-block;margin:0 8px 8px 0}.ib button{position:absolute;top:-6px;right:-6px;padding:0;width:20px;height:20px;border-radius:50%;font-size:11px}
@@ -47,19 +47,52 @@ button.g{background:#64748b}button.r{background:#dc2626}button.ok{background:#16
 #cerr{color:#dc2626;margin:8px 0}#cdone{display:none;text-align:center}#cnum{font-size:20px;font-weight:700;margin:10px 0}
 .hp{position:absolute;left:-9999px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;z-index:4000;display:none}
-#tbl{position:fixed;left:0;right:0;bottom:0;height:46vh;z-index:1100;background:#fff;box-shadow:0 -3px 14px #0005;border-radius:14px 14px 0 0;display:none;flex-direction:column}
-#tblh{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:1100;border-radius:10px 10px 0 0;padding:8px 18px;box-shadow:0 -2px 8px #0004}
+#tbl{position:fixed;left:0;right:0;bottom:0;height:var(--th);z-index:1100;background:#fff;box-shadow:0 -3px 14px #0005;border-radius:14px 14px 0 0;display:none;flex-direction:column}
+
 .tbh{display:flex;gap:6px;align-items:center;padding:8px 10px;flex-wrap:wrap}.tbh input{flex:1;min-width:120px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
 #tchips{padding:0 10px 6px;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 14px}.tg{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:5px;border:1px solid #cbd5e1;border-radius:14px;padding:2px 9px;cursor:pointer;background:#fff;user-select:none}.chip.off{opacity:.4;text-decoration:line-through}
-#twrap{flex:1;overflow:auto;border-top:1px solid #e5e7eb}#twrap table{min-width:640px}#twrap th{position:sticky;top:0;background:#f1f5f9;z-index:1}#twrap td button{padding:4px 9px;margin-right:4px}
-.tbl-open #fab{bottom:calc(46vh + 20px)}.tbl-open #fabm{bottom:calc(46vh + 88px)}.tbl-open .leaflet-bottom{bottom:46vh}
+#twrap{flex:1;overflow:auto;border-top:1px solid #e5e7eb}#twrap table{min-width:780px}#twrap th{position:sticky;top:0;background:#f1f5f9;z-index:1}#twrap td button{padding:4px 9px;margin-right:4px}
+.tbl-open #fab{bottom:calc(var(--th) + 20px)}.tbl-open #fabm{bottom:calc(var(--th) + 88px)}.tbl-open .leaflet-bottom{bottom:var(--th)}.tbl-open #dock{bottom:calc(var(--th) + 10px)}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e5e7eb;padding:5px;text-align:left;vertical-align:top}
+/* ไอคอนบนแผนที่ + ชื่อ (แสดงเมื่อซูมใกล้) */
+.pk{position:relative;width:34px;height:34px}
+.pc{width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid #334155;box-shadow:0 2px 5px #0006;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
+.pk.G .pc{width:28px;height:28px;margin:3px;font-size:15px;border-color:#2563eb}.pk.R .pc{border-color:#dc2626}.pk.L .pc{border-color:#0f766e}
+.mlb{display:none;position:absolute;bottom:38px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fffffff2;border:1px solid #94a3b8;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:600;color:#0f172a;box-shadow:0 1px 3px #0004;pointer-events:none}
+.zl .mlb{display:block}
+.ln{background:#06c755}.leaflet-container a.btn{color:#fff}
+/* แถบปุ่มด้านล่าง */
+#dock{position:fixed;left:8px;right:80px;bottom:10px;z-index:1200;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#dock .drow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
+#dock button{box-shadow:0 2px 8px #0004;padding:8px 11px;font-size:13px}
+#mic.rec{background:#dc2626}
+.fb{background:#e2e8f0;color:#475569;border:1px solid #cbd5e1}.fb.s2{background:#1e3a8a;color:#fff;border-color:#1e3a8a}.fb.s1{background:#93c5fd;color:#1e3a8a;border-color:#60a5fa}.fb.op{outline:2px solid #1d4ed8}
+#ddm{position:fixed;z-index:1300;display:none;max-height:50vh;overflow:auto;min-width:210px;max-width:90vw;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;box-shadow:0 2px 12px #0004;padding:4px 10px}
+#ddm label{display:flex;gap:8px;align-items:center;padding:7px 2px;font-size:14px}.ddh{font-weight:700;border-bottom:1px solid #bfdbfe}
+#res .sh{background:#f1f5f9;font-weight:700;font-size:13px}#res .ah{background:#dbeafe}
+#res{max-height:55vh}
+.xb{position:sticky;top:0;float:right;width:32px;height:32px;border-radius:50%;background:#e2e8f0;color:#111;font-size:15px;padding:0;margin:-2px -2px 0 8px;z-index:3;line-height:1}
+#panel .xb{width:32px;margin:-2px -2px 0 8px}
+.xf{position:absolute;top:12px;right:14px;width:42px;height:42px;border-radius:50%;background:#fff;color:#111;font-size:18px;padding:0}
+#subp{position:fixed;top:54px;left:8px;width:300px;max-width:88vw;max-height:80vh;overflow:auto;z-index:1001;background:#fff;border-radius:12px;box-shadow:0 2px 12px #0004;padding:12px;display:none}
+.fh,.fg{font-weight:700;padding:7px 10px;border-radius:8px;margin:8px 0 4px;background:#e2e8f0;color:#475569;cursor:pointer}.fh.on,.fg.on{background:#1e3a8a;color:#fff}
+.fcs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.fc{display:inline-block;padding:5px 10px;border-radius:14px;background:#e2e8f0;color:#475569;border:1px solid #cbd5e1;cursor:pointer;font-size:14px;user-select:none}.fc.on{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+.fl{cursor:pointer;text-decoration:underline dotted}.fl.act{background:#dbeafe!important;color:#1e3a8a}.fv{cursor:pointer}.fv:hover{background:#eff6ff}
+.pk2{display:flex;gap:10px;align-items:center;padding:8px 2px;font-size:16px}.pk2 input{width:20px;height:20px}
+.cbw{position:relative}.cbx{position:absolute;right:10px;top:10px;color:#64748b;cursor:pointer}
+.cbl{display:none;position:absolute;left:0;right:0;top:100%;z-index:6;max-height:210px;overflow:auto;background:#111;color:#fff;border-radius:8px;box-shadow:0 3px 10px #0007;margin-top:2px}
+.cbl div{padding:11px 12px;border-bottom:1px solid #333;font-size:15px}
+#nearp{position:fixed;left:8px;right:8px;top:54px;max-height:42vh;overflow:auto;background:#fff;border-radius:12px;box-shadow:0 2px 12px #0004;padding:10px;z-index:1400;display:none}
+/* คอมพิวเตอร์ / จอกว้าง */
+@media(min-width:900px){:root{--th:38vh}.bar{right:auto;width:560px}#res{right:auto;width:560px}#panel{width:300px}#planp,#planv{width:360px}#nearp{right:auto;width:360px;max-height:calc(100vh - 150px)}
+ #dock{left:50%;right:auto;transform:translateX(-50%)}#dock button{font-size:14px}.leaflet-bottom.leaflet-left{margin-bottom:60px}}
 </style></head><body>
 <div id="map"></div>
-<div class="bar"><button onclick="tp()">☰</button><input id="q" placeholder="ค้นหา ชื่อ / เบอร์ / ตำบล / หมู่ / ประเภท" oninput="search()"><button class="g" onclick="onlineList()" id="onb">👥</button><button class="g" onclick="locate()">📍</button></div>
+<div class="bar"><button onclick="tp()">☰</button><button class="g" onclick="tsub()" title="ตำบล / หมู่ที่">🏘️</button><input id="q" placeholder="ค้นหา ชื่อ / เบอร์ / ประเภท / ตำบล+หมู่ เช่น ลำปลายมาศ 4" oninput="search()"></div>
 <div id="res"></div>
-<div id="panel"></div>
+<div id="panel"></div><div id="subp"></div>
 <div class="modal" id="m"><div class="box" id="mb"></div></div>
 <div id="login">
  <div class="top"><b>ฐานข้อมูลแผนที่ท้องถิ่น</b><button type="button" onclick="loginToggle()">🔒 เข้าสู่ระบบ</button></div>
@@ -67,14 +100,15 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
   <div class="fld"><label>ชื่อผู้ใช้</label><input id="lu" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
   <div class="fld"><label>รหัสผ่าน</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')doLogin()"></div>
   <div class="row"><button type="button" onclick="doLogin()">เข้าสู่ระบบ</button></div>
-  <p style="font-size:12px;color:#64748b">เมื่อเข้าสู่ระบบ ตำแหน่ง GPS ของคุณจะแสดงให้เจ้าหน้าที่ที่ออนไลน์เห็น (ปิดได้ที่ปุ่ม 👥)</p>
+  <p style="font-size:12px;color:#64748b">เมื่อเข้าสู่ระบบ ระบบจะแชร์ตำแหน่ง GPS ของคุณให้เจ้าหน้าที่ที่ออนไลน์เห็นโดยอัตโนมัติ (กรุณากดอนุญาตการใช้ตำแหน่ง)</p>
   <p id="le" style="color:#dc2626"></p>
-  <p id="ver" style="font-size:11px;color:#94a3b8">หน้าเว็บ v8 / เซิร์ฟเวอร์: กำลังตรวจ...</p>
+  <p id="ver" style="font-size:11px;color:#94a3b8">หน้าเว็บ v13 / เซิร์ฟเวอร์: กำลังตรวจ...</p>
  </div>
 <div class="box cbox">
 <form id="cf" novalidate>
  <h3>ร้องเรียนภาคประชาชน</h3>
  <p class="sub">กรอกเท่าที่ทราบ ต้องเลือกหรือเล่าพฤติการณ์อย่างน้อย 1 อย่าง</p>
+ <div class="fld"><label for="c_target_title">คำนำหน้า (ผู้ที่ถูกร้องเรียน)</label><select id="c_target_title"><option value="">-</option><option>นาย</option><option>นาง</option><option>นางสาว</option></select></div>
  <div class="fld"><label for="c_target_name">ชื่อ-สกุล (ผู้ที่ถูกร้องเรียน)</label><input id="c_target_name" maxlength="200"></div>
  <div class="fld"><label for="c_target_nickname">ชื่อเล่น / นามแฝง</label><input id="c_target_nickname" maxlength="100"></div>
  <fieldset class="fld"><legend>พฤติการณ์</legend><div id="ctypes"></div></fieldset>
@@ -83,6 +117,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
  <div class="fld"><label for="c_lat_lng">พิกัด GPS</label><input id="c_lat_lng" placeholder="14.9891, 103.1132">
   <div class="row"><button type="button" class="g" id="cgps">📍 ใช้ตำแหน่งที่ยืนอยู่</button><button type="button" class="g" id="cpick">🗺 เลือกจากแผนที่</button></div>
   <div id="cmap"></div></div>
+ <div class="fld"><label for="c_informant_title">คำนำหน้าผู้แจ้ง (ไม่ใส่ก็ได้)</label><select id="c_informant_title"><option value="">-</option><option>นาย</option><option>นาง</option><option>นางสาว</option></select></div>
  <div class="fld"><label for="c_informant_first_name">ชื่อผู้แจ้ง (ไม่ใส่ก็ได้)</label><input id="c_informant_first_name" maxlength="200"></div>
  <div class="fld"><label for="c_informant_phone">เบอร์โทรผู้แจ้ง (ไม่ใส่ก็ได้)</label><input id="c_informant_phone" type="tel" maxlength="30"></div>
  <input class="hp" id="cweb" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -98,24 +133,48 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 </div>
 </div>
 <div id="planp"></div><div id="planv"></div>
-<div id="fabm"><button onclick="fabAdd('People2_Database')">🔴 กลุ่มเสี่ยง</button><button onclick="fabAdd('Locations_Database')">📍 สถานที่</button><button onclick="fabAdd('People1_Database')">🔵 บุคคล</button></div><button id="fab" onclick="fabToggle()">+</button>
-<div id="lb" style="display:none;position:fixed;inset:0;background:#000d;z-index:3500;align-items:center;justify-content:center;flex-direction:column"><img id="lbi" style="width:min(96vw,700px);max-height:78vh;object-fit:contain"><div id="lbc" style="color:#fff;margin:8px"></div><div class="row"><button onclick="lbGo(-1)">◀</button><button class="g" onclick="$('#lb').style.display='none'">ปิด</button><button onclick="lbGo(1)">▶</button></div></div>
+<div id="fabm"><button id="fabR" onclick="fabAdd('People2_Database')">🔴 กลุ่มเสี่ยง</button><button id="fabL" onclick="fabAdd('Locations_Database')">📍 สถานที่</button><button id="fabG" onclick="fabAdd('People1_Database')">🔵 บุคคล</button></div><button id="fab" onclick="fabToggle()">+</button>
+<div id="lb" style="display:none;position:fixed;inset:0;background:#000d;z-index:3500;align-items:center;justify-content:center;flex-direction:column"><button class="xf" onclick="$('#lb').style.display='none'">✕</button><img id="lbi" style="width:min(96vw,700px);max-height:78vh;object-fit:contain"><div id="lbc" style="color:#fff;margin:8px"></div><div class="row"><button onclick="lbGo(-1)">◀</button><button class="g" onclick="$('#lb').style.display='none'">ปิด</button><button onclick="lbGo(1)">▶</button></div></div>
 <div id="tbl"><div class="tbh"><b>รายชื่อ</b> <small id="tcnt"></small><input id="tq" placeholder="กรองรายชื่อ (ชื่อ / ตำบล / หมู่ / ประเภท)" oninput="tblRender()"><button class="g" onclick="tblAll(1)">แสดงทั้งหมด</button><button class="g" onclick="tblAll(0)">ซ่อนทั้งหมด</button><button class="r" onclick="tblToggle(false)">▼ ปิด</button></div>
-<div id="tchips"></div>
-<div id="twrap"><table><thead><tr><th>ประเภท</th><th>ตำบล</th><th>หมู่ที่</th><th>ชื่อ</th><th>สกุล</th><th>ชื่อเล่น/นามแฝง</th><th>แก้ไขข้อมูล</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
-<button id="tblh" onclick="tblToggle(true)">▲ รายชื่อ</button>
+
+<div id="twrap"><table><thead><tr><th class="fl" id="th_type" onclick="setF('type',null)" title="คลิก = เลือกทุกประเภท">ประเภท</th><th class="fl" id="th_sub" onclick="setF('sub',null)" title="คลิก = เลือกทุกตำบล">ตำบล</th><th class="fl" id="th_moo" onclick="setF('moo',null)" title="คลิก = เลือกทุกหมู่">ม.</th><th>คำนำหน้า</th><th>ชื่อ</th><th>สกุล</th><th>ชื่อเล่น/นามแฝง</th><th>แก้ไข / แชร์</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
+<div id="dock"><div class="drow"><button id="tblh" onclick="tblToggle()">▲ รายชื่อ</button><button class="g" onclick="onlineList()" id="onb">👥</button><button class="g" onclick="nearMe()" title="ตำแหน่งปัจจุบัน + รัศมี 2 กม.">📍</button></div></div><div id="nearp"></div>
 <div id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 /* ===== ตั้งค่าตรงนี้ ===== */
-const API_URL='https://script.google.com/macros/s/AKfycbxwi83lyoQZqSch2nouVbfH9x2J6br2CpW5scm0GHksZa9VpjEyn_TNX2nSxaZmJrBr/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbyEeUhLBv_4eizIV7pE_g-onpkitXRIVuW4ok4G5CxjzMTyFOQSl26oz8E5hd98MdW6-A/exec';
 /* ======================== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let TOKEN=sessionStorage.t||'',USER=JSON.parse(sessionStorage.u||'null'),D={},ITEMS=[],VC={},HIDE=new Set(),ME=null,pickCb=null;
+let TOKEN=sessionStorage.t||'',USER=JSON.parse(sessionStorage.u||'null'),D={},ITEMS=[],VC={},F={type:null,sub:null,moo:null},ME=null,pickCb=null;
 const LV={Viewer:1,Editor:2,Admin:3},lv=()=>USER?LV[USER.role]||0:0;
 const COL={'ยาเสพติด':'#dc2626','อาวุธปืน':'#1f2937','หมายจับ':'#7c3aed','จิตเวช':'#f97316','อื่น ๆ':'#a16207','แข่งรถ':'#eab308','แก๊งวัยรุ่น':'#c026d3','กล้อง CCTV':'#0891b2','ร้านซ่อมรถ / อู่ซ่อมรถ':'#65a30d','จุดตรวจ / จุดสกัด':'#0d9488','จุดเสี่ยง / จุดมั่วสุม':'#db2777'};
 const RISK=['ยาเสพติด','อาวุธปืน','หมายจับ','จิตเวช','แข่งรถ','แก๊งวัยรุ่น','อื่น ๆ'],LOCT=['กล้อง CCTV','ร้านซ่อมรถ / อู่ซ่อมรถ','จุดตรวจ / จุดสกัด','จุดเสี่ยง / จุดมั่วสุม'],STAT=['ปกติ','ชำรุด','เฝ้าระวัง'];
+const ICON={'ยาเสพติด':'💊','อาวุธปืน':'🔫','หมายจับ':'📜','จิตเวช':'🧠','แข่งรถ':'🏍️','แก๊งวัยรุ่น':'👥','อื่น ๆ':'❓','กล้อง CCTV':'📹','ร้านซ่อมรถ / อู่ซ่อมรถ':'🔧','จุดตรวจ / จุดสกัด':'🛑','จุดเสี่ยง / จุดมั่วสุม':'⚠️','กำนัน':'🎖️','ผู้ใหญ่บ้าน':'🏡','ผู้ช่วยผู้ใหญ่บ้าน':'🤝','อสม.':'🩺','อพปร.':'🛡️','ตำรวจบ้าน':'👮','ชรบ.':'🛡️'};
+const icoOf=(kind,cat)=>ICON[cat]||(kind==='R'?'⚠️':kind==='L'?'📍':'👤');
+const nm=i=>i.kind==='L'?(i.r.location_name||''):((i.r.name_title||'')+(i.r.first_name||'')+' '+(i.r.last_name||'')).trim();
+const nrm=x=>String(x||'').replace(/\u0e4d\u0e32/g,'\u0e33').trim();
+const SAT=['ลำปลายมาศ','หนองคู','โคกกลาง','บ้านยาง','หนองโดน','ผไทรินทร์','หนองกระทิง','หินโคน','โคกล่าม','โคกสะอาด'].map(nrm);
+const MORE=['ตลาดโพธิ์','บุโพธิ์','เมืองแฝก','แสลงพัน','ทะเมนชัย','หนองบัวโคก'].map(nrm),KNOWN=SAT.concat(MORE);
+const fixPhone=x=>String(x==null?'':x).replace(/(^|[\s,;\/])([1-9]\d{7,8})(?=$|[\s,;\/])/g,(m,a,b)=>a+'0'+b);
+const GLBL={R:'กลุ่มเสี่ยง',G:'บุคคล',L:'สถานที่'},TITLES=['นาย','นาง','นางสาว'];
+const TM=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+function thDate(x){const m=String(x||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?(+m[3])+' '+TM[+m[2]-1]+' '+(+m[1]+543):String(x||'')}
+const todayIso=()=>{const d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};
+const ACT=['จับกุม','ดำเนินการตามร้องเรียน','ออกตรวจ','ส่ง รพ.'];
+const LAB={position:'ตำแหน่ง',risk_type:'ประเภทกลุ่มเสี่ยง',location_type:'ประเภทสถานที่',name_title:'คำนำหน้า',first_name:'ชื่อ',last_name:'นามสกุล',nickname:'ชื่อเล่น',location_name:'ชื่อสถานที่',phone:'เบอร์โทร',subdistrict:'ตำบล',moo:'หมู่ที่',village_name:'หมู่บ้าน',actual_lat_lng:'พิกัดจริง',lat_lng:'พิกัด',location_source:'ที่มาของพิกัด',owner_or_vehicle_type:'เจ้าของ / ประเภทรถ / หน่วยงาน',camera_direction:'ทิศทางมุมกล้อง',contact_title:'คำนำหน้าผู้ติดต่อ',contact_name:'ผู้ติดต่อ',status:'สถานะ',notes:'หมายเหตุ',created_at:'สร้างเมื่อ',created_by:'สร้างโดย',updated_at:'แก้ไขล่าสุด',updated_by:'แก้ไขโดย'};
+const keyOk=k=>{const t=(USER&&USER.types)||[];return !t.length||t.indexOf(GLBL[k[0]])>=0||t.indexOf(k.slice(2))>=0};
+// ตัวกรอง: ประเภท (F.type) / ตำบล (F.sub) / หมู่ที่ (F.moo) ใช้ร่วมกันแบบ "และ"
+function visArea(i){const sb=nrm(i.r.subdistrict);
+ if(F.sub){if(F.sub==='__SAT'){if(SAT.indexOf(sb)<0)return false}else if(F.sub==='__OUT'){if(KNOWN.indexOf(sb)>=0)return false}else if(nrm(F.sub)!==sb)return false}
+ if(F.moo&&P2(i.r.moo)!==F.moo)return false;
+ return true}
+function vis(i){if(F.type&&F.type!==i.key&&F.type!=='grp:'+i.kind)return false;return visArea(i)}
+const zoomMax=ll=>map.flyTo(ll,MAXZ,{duration:.9});
+const uniq=a=>[...new Set(a.filter(x=>x&&String(x).trim()).map(x=>String(x).trim()))];
+const scT=(arr,label)=>{const t=(USER&&USER.types)||[];return(!t.length||t.indexOf(label)>=0)?arr:arr.filter(x=>t.indexOf(x)>=0)};
+const scopeTxt=()=>{const s=(USER&&USER.subs)||[],t=(USER&&USER.types)||[];return s.length||t.length?'<br><small>จำกัด: '+esc((s.length?'ต.'+s.join(', ต.'):'ทุกตำบล')+' / '+(t.length?t.join(', '):'ทุกประเภท'))+'</small>':''};
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3000)}
 async function api(action,p){
   if(API_URL.startsWith('วาง'))throw new Error('ยังไม่ได้วางลิงค์เว็บแอพในไฟล์นี้');
@@ -124,67 +183,102 @@ async function api(action,p){
   if(!j.ok){if(j.error==='AUTH'){logout(true);throw new Error('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่')}throw new Error(j.error)}
   return j.data}
 /* ---- map ---- */
-const map=L.map('map',{zoomControl:false}).setView([14.99,103.11],13);
-const T=(u)=>L.tileLayer(u,{maxZoom:19,attribution:'© Esri / OSM'});
+const MAXZ=19,NATIVE=18; /* ถ้าซูมสุดแล้วแผนที่ว่าง ให้ลดเลข NATIVE ลง */
+const map=L.map('map',{zoomControl:false,maxZoom:MAXZ}).setView([14.99,103.11],13);
+const T=(u)=>L.tileLayer(u,{maxZoom:MAXZ,maxNativeZoom:NATIVE,attribution:'© Esri / OSM'});
 const base={'Esri ถนน':T('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'),
 'OSM HOT':T('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png'),
 'ดาวเทียม':T('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'),'กริดสำรอง (ออฟไลน์)':L.layerGroup()};
-base['Esri ถนน'].addTo(map);L.control.layers(base,null,{position:'bottomleft'}).addTo(map);L.control.zoom({position:'bottomright'}).addTo(map);
+base['Esri ถนน'].addTo(map);L.control.layers(base,null,{position:'topright'}).addTo(map);L.control.zoom({position:'topright'}).addTo(map);map.attributionControl.setPosition('bottomleft');
 const layer=L.layerGroup().addTo(map);
 map.on('click',e=>{if(pickCb){const f=pickCb;pickCb=null;f(e.latlng.lat.toFixed(5)+', '+e.latlng.lng.toFixed(5))}});
 /* ---- auth ---- */
 async function doLogin(){try{const r=await api('login',{username:$('#lu').value.trim(),password:$('#lp').value});
- TOKEN=r.token;USER={role:r.role,name:r.name};sessionStorage.t=TOKEN;sessionStorage.u=JSON.stringify(USER);$('#lp').value='';start()}catch(e){$('#le').textContent=e.message}}
+ TOKEN=r.token;USER={role:r.role,name:r.name,subs:r.subs||[],types:r.types||[]};sessionStorage.t=TOKEN;sessionStorage.u=JSON.stringify(USER);$('#lp').value='';start()}catch(e){$('#le').textContent=e.message}}
 async function logout(silent){if(!silent&&TOKEN)await api('logout').catch(()=>{});TOKEN='';sessionStorage.clear();if(silent)sessionStorage.msg='เซสชันหมดอายุหรือสิทธิ์ถูกเปลี่ยน กรุณาเข้าสู่ระบบใหม่';location.reload()}
-async function start(){$('#login').style.display='none';$('#fab').style.display=lv()>=2?'flex':'none';await reload();panel();locate(true);ping();setInterval(ping,30000)}
-async function reload(){try{D=await api('load');build();if(PLAN&&PLAN.mode==='view')planView();else render();panel()}catch(e){toast(e.message)}}
+async function start(){$('#login').style.display='none';$('#fab').style.display=lv()>=2?'flex':'none';fabPerm();await reload();panel();locate(true);ping();setInterval(ping,30000)}
+async function reload(){try{D=await api('load');build();if(PLAN&&PLAN.mode==='view')planView();else render();panel();subPanel()}catch(e){toast(e.message)}}
 /* ---- data ---- */
 const pll=s=>{const m=String(s||'').match(/^\s*(-?\d+(\.\d+)?)\s*,\s*(-?\d+(\.\d+)?)\s*$/);return m?[+m[1],+m[3]]:null};
 const P2=m=>{m=String(m==null?'':m).trim();return /^\d$/.test(m)?'0'+m:m};
-function build(){ITEMS=[];VC={};
+function build(){ITEMS=[];VC={};['People1_Database','People2_Database','Locations_Database','Village_Master'].forEach(t=>(D[t]||[]).forEach(r=>{if(r.phone!==undefined)r.phone=fixPhone(r.phone);if(r.village_head_phone!==undefined)r.village_head_phone=fixPhone(r.village_head_phone)}));
  D.Village_Master.forEach(v=>VC[v.subdistrict+P2(v.moo)]=pll(v.center_lat_lng));
  D.People1_Database.forEach(r=>{const ll=pll(r.actual_lat_lng),vid=r.subdistrict+P2(r.moo);
   if(ll&&/กำนัน|ผู้ใหญ่บ้าน/.test(r.position)&&r.position.indexOf('ผู้ช่วย')<0)VC[vid]=ll;
-  ITEMS.push({tbl:'People1_Database',id:r.person_id,kind:'G',cat:r.position,key:'G:'+r.position,name:r.first_name+' '+r.last_name+(r.nickname?' ('+r.nickname+')':''),phone:r.phone,ll,vid,color:'#2563eb',r})});
- D.People2_Database.forEach(r=>ITEMS.push({tbl:'People2_Database',id:r.person_id,kind:'R',cat:r.risk_type,key:'R:'+r.risk_type,name:r.first_name+' '+r.last_name+(r.nickname?' ('+r.nickname+')':''),phone:r.phone,ll:pll(r.actual_lat_lng),vid:r.subdistrict+P2(r.moo),color:COL[r.risk_type]||'#a16207',r}));
+  ITEMS.push({tbl:'People1_Database',id:r.person_id,kind:'G',cat:r.position,key:'G:'+r.position,name:(r.name_title||'')+r.first_name+' '+r.last_name+(r.nickname?' ('+r.nickname+')':''),phone:r.phone,ll,vid,color:'#2563eb',r})});
+ D.People2_Database.forEach(r=>ITEMS.push({tbl:'People2_Database',id:r.person_id,kind:'R',cat:r.risk_type,key:'R:'+r.risk_type,name:(r.name_title||'')+r.first_name+' '+r.last_name+(r.nickname?' ('+r.nickname+')':''),phone:r.phone,ll:pll(r.actual_lat_lng),vid:r.subdistrict+P2(r.moo),color:COL[r.risk_type]||'#a16207',r}));
  D.Locations_Database.forEach(r=>ITEMS.push({tbl:'Locations_Database',id:r.location_id,kind:'L',cat:r.location_type,key:'L:'+r.location_type,name:r.location_name,phone:r.phone,ll:pll(r.lat_lng),vid:r.subdistrict+P2(r.moo),color:COL[r.location_type]||'#475569',r}))}
 const pos=i=>i.ll||VC[i.vid];
-function cases(i){if(i.kind==='L')return '';const c=D.Case_History.filter(x=>x.person_id===i.id).sort((a,b)=>b.case_date.localeCompare(a.case_date));
- return c.length?`<div class="it"><small>เคสล่าสุด: ${esc(c[0].case_type)} ${esc(c[0].case_date)} - ${esc(c[0].short_detail)} (ทั้งหมด ${c.length})</small></div>`:''}
+function cases(i){const c=D.Case_History.filter(x=>x.person_id===i.id).sort((a,b)=>String(b.case_date).localeCompare(String(a.case_date)));
+ return c.length?`<div class="it"><small>ดำเนินการล่าสุด: ${esc(c[0].case_type)} ${esc(thDate(c[0].case_date))}${c[0].short_detail?' - '+esc(c[0].short_detail):''} (ทั้งหมด ${c.length})</small></div>`:''}
 function card(i){const p=pos(i),r=i.r,nav=p?`https://www.google.com/maps/dir/?api=1&destination=${p[0]},${p[1]}`:'';
- const lines=i.kind==='L'?[r.location_type,r.owner_or_vehicle_type,r.camera_direction,'ผู้ติดต่อ: '+r.contact_name,'สถานะ: '+r.status,r.notes]:[i.cat,r.notes];
- return `<div class="it"><b>${esc(i.name)}</b> <span class="tag" style="background:${i.color}">${esc(i.cat)}</span><br>
+ const lines=i.kind==='L'?[r.location_type,r.owner_or_vehicle_type,r.camera_direction,'ผู้ติดต่อ: '+(r.contact_title||'')+r.contact_name,'สถานะ: '+r.status,r.notes]:[i.cat,r.notes];
+ return `<div class="it"><b>${esc(i.name)}</b> <span class="tag" style="background:${i.color}">${icoOf(i.kind,i.cat)} ${esc(i.cat)}</span><br>
  <small>ต.${esc(r.subdistrict)} หมู่ ${esc(r.moo)} ${esc(r.village_name)}${i.ll?'':' (พิกัดกลางหมู่บ้าน)'}</small><br>
  ${lines.filter(x=>x&&x!=='-'&&!/: $/.test(x)).map(x=>esc(x)).join('<br>')}${imgsHtml(r)}${cases(i)}
- <div class="row">${i.phone?`<a class="btn ok" href="tel:${esc(i.phone.split(',')[0].trim())}">โทร</a>`:''}${nav?`<a class="btn" target="_blank" rel="noopener" href="${nav}">นำทาง</a>`:''}
+ <div class="row"><button onclick="showDetail('${i.tbl}','${esc(i.id)}')">รายละเอียด</button>${i.phone?`<a class="btn ln" href="tel:${esc(i.phone.split(',')[0].trim())}">โทร</a>`:''}${nav?`<a class="btn ln" target="_blank" rel="noopener" href="${nav}">นำทาง</a>`:''}<button class="ln" onclick="shareLine('${i.tbl}','${esc(i.id)}')">แชร์ไลน์</button>
  ${lv()>=2?`<button class="g" onclick="editItem('${i.tbl}','${esc(i.id)}')">แก้ไข</button>`:''}${lv()>=3?`<button class="r" onclick="delItem('${i.tbl}','${esc(i.id)}')">ลบ</button>`:''}</div></div>`}
 const SYM={'กล้อง CCTV':'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="15" height="8" rx="2"/><circle cx="15" cy="9" r="1.6" fill="#fff"/><path d="M18 8l3-1.5M7 13v3.5M4 16.5h6"/></svg>','ร้านซ่อมรถ / อู่ซ่อมรถ':'🔧','จุดตรวจ / จุดสกัด':'🛑','จุดเสี่ยง / จุดมั่วสุม':'⚠️'};
+function symIcon(i){return L.divIcon({className:'',html:`<div class="pk ${i.kind}"><div class="mlb">${esc(nm(i))}</div><div class="pc">${icoOf(i.kind,i.cat)}</div></div>`,iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-18]})}
 function pinIcon(c,s){return L.divIcon({className:'',html:`<div class="pinp" style="background:${c}"><span>${s}</span></div>`,iconSize:[30,30],iconAnchor:[15,36],popupAnchor:[0,-36]})}
 function dotIcon(c,t,s){s=s||24;return L.divIcon({className:'',html:`<div class="pin" style="background:${c};width:${s}px;height:${s}px">${t}</div>`,iconSize:[s,s],iconAnchor:[s/2,s/2],popupAnchor:[0,-s/2]})}
 function fabToggle(){const m=$('#fabm');m.style.display=m.style.display==='flex'?'none':'flex'}
 function fabAdd(t){$('#fabm').style.display='none';form(t)}
 function render(){layer.clearLayers();const G={};if(PLAN&&PLAN.mode==='view'){PLAN.mk=[];PLAN.sel.forEach((s,k)=>{const i=itemByKey(s.k),p=i&&pos(i);if(!p)return;PLAN.mk[k]=L.marker(p,{icon:dotIcon(i.color,k+1,32),zIndexOffset:500}).bindPopup(card(i)+(s.note?`<div class="it">ผู้ปฏิบัติ: ${esc(s.note)}</div>`:''),{maxWidth:300}).addTo(layer)});return}const pp=PLAN&&PLAN.mode==='sel';
- ITEMS.filter(i=>!HIDE.has(i.key)).forEach(i=>{if(i.ll)L.marker(i.ll,{icon:i.kind==='G'?dotIcon(i.color,'',22):pinIcon(i.color,i.kind==='R'?'●':(SYM[i.cat]||'●'))}).bindPopup(pp?planPop([i]):card(i),{maxWidth:300}).addTo(layer);else(G[i.vid]=G[i.vid]||[]).push(i)});
+ ITEMS.filter(vis).forEach(i=>{if(i.ll){const mk=L.marker(i.ll,{icon:symIcon(i)}).bindPopup(pp?planPop([i]):card(i),{maxWidth:300,autoPan:false}).addTo(layer);if(!pp)mk.on('click',()=>zoomMax(i.ll))}else(G[i.vid]=G[i.vid]||[]).push(i)});
  Object.keys(G).forEach(v=>{const c=VC[v];if(!c)return;const a=G[v].sort((x,y)=>(x.kind==='R'?0:1)-(y.kind==='R'?0:1));
   const col=a.some(x=>x.kind==='R')?'#dc2626':'#2563eb';
   L.marker(c,{icon:dotIcon(col,a.length,32)}).bindPopup(`<b>บ้าน ${esc(a[0].r.village_name||v)}</b> <small>ยังไม่มีพิกัดจริง ${a.length} คน</small>`+(pp?planPop(a):a.map(card).join('')),{maxWidth:320,maxHeight:320}).addTo(layer)})}
 /* ---- panel ---- */
-function tp(){const p=$('#panel');p.style.display=p.style.display==='block'?'none':'block'}
+function tp(){const p=$('#panel'),o=p.style.display!=='block';p.style.display=o?'block':'none';$('#subp').style.display='none'}
+function tsub(){const p=$('#subp'),o=p.style.display!=='block';p.style.display=o?'block':'none';$('#panel').style.display='none';if(o)subPanel()}
 function allKeys(){const keys={};ITEMS.forEach(i=>keys[i.key]=[i.cat,i.color]);
- RISK.forEach(c=>keys['R:'+c]=keys['R:'+c]||[c,COL[c]]);LOCT.forEach(c=>keys['L:'+c]=keys['L:'+c]||[c,COL[c]]);POSDEF.forEach(c=>keys['G:'+c]=keys['G:'+c]||[c,'#2563eb']);return keys}
-function togG(p,on){Object.keys(allKeys()).filter(k=>k[0]===p).forEach(k=>on?HIDE.delete(k):HIDE.add(k));render();panel()}
-function panel(){const keys=allKeys();
- const grp=(t,p)=>{const ks=Object.keys(keys).filter(k=>k[0]===p);return `<h4><label><input type="checkbox" ${ks.every(k=>!HIDE.has(k))?'checked':''} onchange="togG('${p}',this.checked)"> ${t}</label></h4>`+ks.map(k=>`<label><input type="checkbox" ${HIDE.has(k)?'':'checked'} onchange="tog('${esc(k)}')"><span class="dot" style="background:${keys[k][1]}"></span>${esc(keys[k][0])}</label>`).join('')};
- $('#panel').innerHTML=`<b>${esc(USER?USER.name:'')}</b> <small>(${USER?USER.role:''})</small>`+grp('กลุ่มเสี่ยง','R')+grp('บุคคลทั่วไป','G')+grp('สถานที่','L')+'<hr>'+
- 
- `<button onclick="planMenu()">แผนปฏิบัติการ</button><button class="g" onclick="tblToggle(true);tp()">รายชื่อ (ตาราง)</button><button class="g" onclick="nearby()">ใกล้ฉัน</button><button class="g" onclick="complaintList()">ชีทร้องเรียน</button><button class="g" onclick="reload()">รีเฟรชข้อมูล</button><button class="r" onclick="logout()">ออกจากระบบ</button>`}
-function tog(k){HIDE.has(k)?HIDE.delete(k):HIDE.add(k);render();panel()}
+ RISK.forEach(c=>keys['R:'+c]=keys['R:'+c]||[c,COL[c]]);LOCT.forEach(c=>keys['L:'+c]=keys['L:'+c]||[c,COL[c]]);POSDEF.forEach(c=>keys['G:'+c]=keys['G:'+c]||[c,'#2563eb']);
+ Object.keys(keys).forEach(k=>{if(!keyOk(k))delete keys[k]});return keys}
+const onT=k=>F.type===null||F.type===k||F.type==='grp:'+k[0];
+function setF(d,v){F[d]=v;render();panel();subPanel()}
+function panel(){const p=$('#panel'),st=p.scrollTop,keys=allKeys(),lim=(((USER&&USER.subs)||[]).length+((USER&&USER.types)||[]).length)>0;
+ const grp=(t,g)=>{const ks=Object.keys(keys).filter(k=>k[0]===g);if(!ks.length)return '';
+  return `<div class="fg ${(F.type===null||F.type==='grp:'+g)?'on':''}" onclick="setF('type','grp:${g}')">${t}</div><div class="fcs">`+ks.map(k=>`<span class="fc ${onT(k)?'on':''}" onclick="setF('type','${esc(k)}')">${icoOf(g,keys[k][0])} ${esc(keys[k][0])}</span>`).join('')+'</div>'};
+ p.innerHTML=`<button class="xb" onclick="tp()">✕</button><b>${esc(USER?USER.name:'')}</b> <small>(${USER?USER.role:''})</small>${scopeTxt()}<div class="fh ${F.type===null?'on':''}" onclick="setF('type',null)">ประเภท (ทั้งหมด)</div>`+grp('กลุ่มเสี่ยง','R')+grp('บุคคลทั่วไป','G')+grp('สถานที่','L')+'<hr>'+
+ `${lim?'':'<button onclick="planMenu()">แผนปฏิบัติการ</button>'}<button class="g" onclick="tblToggle(true);tp()">รายชื่อ (ตาราง)</button>${lim?'':'<button class="g" onclick="complaintList()">ชีทร้องเรียน</button>'}<button class="g" onclick="printList()">🖨 พิมพ์ / PDF (A4)</button><button class="g" onclick="reload()">รีเฟรชข้อมูล</button><button class="r" onclick="logout()">ออกจากระบบ</button>`;p.scrollTop=st}
+function subPanel(){const p=$('#subp');if(!p||p.style.display!=='block')return;const st=p.scrollTop,sc=(USER&&USER.subs)||[],lim=sc.length>0;
+ const on=n=>F.sub===null||nrm(F.sub)===nrm(n)||(F.sub==='__SAT'&&SAT.indexOf(nrm(n))>=0);
+ const chip=n=>`<span class="fc ${on(n)?'on':''}" onclick="setF('sub','${esc(n)}')">${esc(n)}</span>`;
+ const moos=uniq(Array.from({length:20},(_,k)=>P2(k+1)).concat((D.Village_Master||[]).map(v=>P2(v.moo)),ITEMS.map(i=>P2(i.r.moo)))).sort((x,y)=>x-y);
+ p.innerHTML=`<button class="xb" onclick="tsub()">✕</button><div class="fh ${F.sub===null?'on':''}" onclick="setF('sub',null)">ตำบล (ทั้งหมด)</div>`+
+  (lim?'':`<div class="fcs"><span class="fc ${F.sub===null||F.sub==='__SAT'?'on':''}" onclick="setF('sub','__SAT')">ทั้งหมด เขต สภ.ลำปลายมาศ</span></div>`)+
+  '<div class="fcs">'+(lim?sc:SAT.concat(MORE)).map(chip).join('')+'</div>'+
+  (lim?'':`<div class="fcs"><span class="fc ${F.sub===null||F.sub==='__OUT'?'on':''}" onclick="setF('sub','__OUT')">นอกเขตบุรีรัมย์ (ไม่อยู่ในรายชื่อด้านบน)</span></div>`)+
+  `<div class="fh ${F.moo===null?'on':''}" onclick="setF('moo',null)">ม. (ทั้งหมด)</div><div class="fcs">`+moos.map(m=>`<span class="fc ${F.moo===null||F.moo===m?'on':''}" onclick="setF('moo','${m}')">${m}</span>`).join('')+'</div>';p.scrollTop=st}
 /* ---- search ---- */
-function search(){const q=$('#q').value.trim().toLowerCase(),b=$('#res');if(!q){b.style.display='none';return}
+const TN={'ศูนย์':0,'หนึ่ง':1,'เอ็ด':1,'สอง':2,'สาม':3,'สี่':4,'ห้า':5,'หก':6,'เจ็ด':7,'แปด':8,'เก้า':9};
+function thNum(x){x=String(x).replace(/[๐-๙]/g,c=>c.charCodeAt(0)-0x0E50);if(/^\d+$/.test(x))return +x;
+ const m=x.match(/^(?:(ยี่|หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า))?สิบ(เอ็ด|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|หนึ่ง)?$/);
+ if(m)return(m[1]?(m[1]==='ยี่'?2:TN[m[1]]):1)*10+(m[2]?TN[m[2]]:0);
+ return x in TN?TN[x]:null}
+const normT=x=>String(x).replace(/ํา/g,'ำ').replace(/\s+/g,'');
+function allSubs(){return uniq(SUBORDER.concat((D.Village_Master||[]).map(v=>v.subdistrict),ITEMS.map(i=>i.r.subdistrict)))}
+// "ลำปลายมาศ4" / "ลำปลายมาศสี่" / "ต.ลำปลายมาศ หมู่ที่ 4"  ->  {sub, moo}
+function parseArea(q){const t=normT(q).replace(/ตำบล|ต\.|หมู่ที่|หมู่|ม\./g,'');
+ const subs=allSubs().sort((x,y)=>y.length-x.length);
+ for(const s of subs){const sn=normT(s),k=t.indexOf(sn);if(k<0)continue;
+  const n=thNum(t.slice(0,k)+t.slice(k+sn.length));if(n!==null&&n>0)return{sub:s,moo:n}}
+ return null}
+function rowHtml(i){return `<div onclick="goTo(${ITEMS.indexOf(i)})"><b>${esc(i.name)}</b> <span class="tag" style="background:${i.color}">${icoOf(i.kind,i.cat)} ${esc(i.cat)}</span><br><small>${esc(i.phone||'')}${i.r.notes?' · '+esc(i.r.notes):''}${i.ll?'':' · (พิกัดกลางหมู่บ้าน)'}</small></div>`}
+function areaHtml(a){
+ const its=ITEMS.filter(i=>i.r.subdistrict===a.sub&&parseInt(i.r.moo,10)===a.moo),vm=(D.Village_Master||[]).find(v=>v.subdistrict===a.sub&&parseInt(v.moo,10)===a.moo);
+ const vn=(vm&&vm.village_name)||(its.find(i=>i.r.village_name)||{r:{}}).r.village_name||'-';
+ const g=(t,k)=>{const x=its.filter(i=>i.kind===k);return x.length?`<div class="sh">${t} (${x.length})</div>`+x.map(rowHtml).join(''):''};
+ return `<div class="ah" onclick="goVillage('${esc(a.sub)}',${a.moo})"><b>ต.${esc(a.sub)} หมู่ที่ ${a.moo} ${vn==='-'||/^บ้าน/.test(vn)?'':'บ้าน'}${esc(vn)}</b><br><small>พบ ${its.length} รายการ · แตะเพื่อดูหมู่บ้านบนแผนที่</small></div>`+(g('🔴 กลุ่มเสี่ยง','R')+g('👤 บุคคล','G')+g('📍 สถานที่','L')||'<div>ไม่พบข้อมูลในหมู่นี้</div>')}
+function goVillage(s,m){const c=VC[s+P2(m)];$('#res').style.display='none';if(!c)return toast('หมู่นี้ยังไม่มีพิกัดกลางหมู่บ้าน');map.flyTo(c,16)}
+const RX='<button class="xb" onclick="document.getElementById(\'res\').style.display=\'none\'">✕</button>';
+function search(){const raw=$('#q').value.trim(),q=raw.toLowerCase(),b=$('#res');if(!q){b.style.display='none';return}
+ if(D.Village_Master){const ar=parseArea(raw);if(ar){b.innerHTML=RX+areaHtml(ar);b.style.display='block';return}}
  const a=ITEMS.filter(i=>Object.values(i.r).join(' ').toLowerCase().indexOf(q)>=0||i.cat.toLowerCase().indexOf(q)>=0).slice(0,30);
- b.innerHTML=a.map((i,n)=>`<div onclick="goTo(${ITEMS.indexOf(i)})"><b>${esc(i.name)}</b> <span class="tag" style="background:${i.color}">${esc(i.cat)}</span><br><small>ต.${esc(i.r.subdistrict)} หมู่ ${esc(i.r.moo)} ${esc(i.phone)}</small></div>`).join('')||'<div>ไม่พบข้อมูล</div>';b.style.display='block'}
-function goTo(n){const i=ITEMS[n],p=pos(i);$('#res').style.display='none';if(!p)return toast('ไม่มีพิกัด');HIDE.delete(i.key);render();map.flyTo(p,17);
- setTimeout(()=>layer.eachLayer(m=>{const l=m.getLatLng();if(Math.abs(l.lat-p[0])<1e-6&&Math.abs(l.lng-p[1])<1e-6)m.openPopup()}),900)}
+ b.innerHTML=RX+(a.map(rowHtml).join('')||'<div>ไม่พบข้อมูล</div>');b.style.display='block'}
+function goTo(n){const i=ITEMS[n],p=pos(i);$('#res').style.display='none';if(!p)return toast('ไม่มีพิกัด');if(!vis(i))F={type:null,sub:null,moo:null};render();panel();subPanel();map.flyTo(p,MAXZ,{duration:1});
+ setTimeout(()=>layer.eachLayer(m=>{const l=m.getLatLng&&m.getLatLng();if(l&&Math.abs(l.lat-p[0])<1e-6&&Math.abs(l.lng-p[1])<1e-6)m.openPopup()}),1100)}
 /* ---- GPS / nearby ---- */
 let FOLLOW=false;
 function locate(quiet){if(!navigator.geolocation)return quiet||toast('อุปกรณ์ไม่รองรับ GPS');
@@ -200,24 +294,43 @@ function nearby(){if(!ME)return toast('ยังไม่พบตำแหน�
  const a=ITEMS.map(i=>({i,d:pos(i)?dist(ME.ll,pos(i)):1e9})).filter(x=>x.d<=km).sort((x,y)=>x.d-y.d);
  openM(`<h3>ใกล้ฉัน (${a.length} จุด / ${km} กม.)</h3>`+a.map(x=>`<small>ห่าง ${x.d.toFixed(2)} กม.</small>`+card(x.i)).join('')+closeBtn())}
 /* ---- modal / forms ---- */
-function openM(h){$('#mb').innerHTML=h;$('#m').classList.add('on');hydrate($('#mb'))}function closeM(){$('#m').classList.remove('on')}
+function openM(h){$('#mb').innerHTML='<button class="xb" onclick="closeM()">✕</button>'+h;$('#m').classList.add('on');hydrate($('#mb'))}function closeM(){$('#m').classList.remove('on')}
 const closeBtn=()=>'<div class="row"><button class="g" onclick="closeM()">ปิด</button></div>';
 const POSDEF=['กำนัน','ผู้ใหญ่บ้าน','ผู้ช่วยผู้ใหญ่บ้าน','อสม.','อพปร.','ตำรวจบ้าน','ชรบ.'];
-const POS=()=>[...new Set(POSDEF.concat(D.People1_Database.map(r=>r.position)))];
+const POS=()=>scT([...new Set(POSDEF.concat(D.People1_Database.map(r=>r.position)))],'บุคคล');
+const optSub=()=>(USER&&USER.subs&&USER.subs.length)?USER.subs.slice():uniq(SUBORDER.concat((D.Village_Master||[]).map(v=>v.subdistrict),ITEMS.map(i=>i.r.subdistrict)));
+const optMoo=sub=>{let a=(D.Village_Master||[]).filter(v=>!sub||v.subdistrict===sub).map(v=>P2(v.moo));if(!a.length)a=Array.from({length:20},(_,k)=>P2(k+1));return uniq(a).sort((x,y)=>x-y)};
+const optRisk=()=>scT(uniq(RISK.concat(D.People2_Database.map(r=>r.risk_type))),'กลุ่มเสี่ยง');
+const optLoc=()=>scT(uniq(LOCT.concat(D.Locations_Database.map(r=>r.location_type))),'สถานที่');
+const AREA=()=>[['subdistrict','ตำบล*','dl',optSub()],['moo','หมู่ที่*','dl',optMoo()],['village_name','ชื่อหมู่บ้าน (ขึ้นให้อัตโนมัติ)','ro']];
 const FM={
- People1_Database:{t:'บุคคลทั่วไป',f:()=>[['position','ตำแหน่ง*','dl',POS()],['first_name','ชื่อ*'],['last_name','นามสกุล*'],['nickname','ชื่อเล่น'],['phone','เบอร์โทร*'],['subdistrict','ตำบล*'],['moo','หมู่ที่*'],['actual_lat_lng','พิกัด (lat, lng)','ll'],['notes','หมายเหตุ','ta']]},
- People2_Database:{t:'กลุ่มเสี่ยง',f:()=>[['risk_type','ประเภท*','sel',RISK],['first_name','ชื่อ*'],['last_name','นามสกุล*'],['nickname','ชื่อเล่น'],['phone','เบอร์โทร'],['subdistrict','ตำบล*'],['moo','หมู่ที่*'],['actual_lat_lng','พิกัด (lat, lng)','ll'],['notes','หมายเหตุ','ta']]},
- Locations_Database:{t:'สถานที่',f:()=>[['location_type','ประเภท*','sel',LOCT],['location_name','ชื่อสถานที่*'],['subdistrict','ตำบล*'],['moo','หมู่ที่*'],['lat_lng','พิกัด (lat, lng)','ll'],['owner_or_vehicle_type','เจ้าของกล้อง / ประเภทรถ / หน่วยงาน'],['camera_direction','ทิศทางมุมกล้อง'],['contact_name','ผู้ติดต่อ'],['phone','เบอร์โทร'],['status','สถานะ','sel',STAT],['notes','พฤติการณ์ / หมายเหตุ','ta']]}};
+ People1_Database:{t:'บุคคลทั่วไป',f:()=>[['position','ตำแหน่ง*','dl',POS()],['name_title','คำนำหน้า','dl',TITLES],['first_name','ชื่อ*'],['last_name','นามสกุล*'],['nickname','ชื่อเล่น'],['phone','เบอร์โทร*']].concat(AREA(),[['actual_lat_lng','พิกัด (lat, lng)','ll'],['notes','หมายเหตุ','ta']])},
+ People2_Database:{t:'กลุ่มเสี่ยง',f:()=>[['risk_type','ประเภท*','dl',optRisk()],['name_title','คำนำหน้า','dl',TITLES],['first_name','ชื่อ*'],['last_name','นามสกุล*'],['nickname','ชื่อเล่น'],['phone','เบอร์โทร']].concat(AREA(),[['actual_lat_lng','พิกัด (lat, lng)','ll'],['notes','หมายเหตุ','ta']])},
+ Locations_Database:{t:'สถานที่',f:()=>[['location_type','ประเภท*','dl',optLoc()],['location_name','ชื่อสถานที่*']].concat(AREA(),[['lat_lng','พิกัด (lat, lng)','ll'],['owner_or_vehicle_type','เจ้าของกล้อง / ประเภทรถ / หน่วยงาน'],['camera_direction','ทิศทางมุมกล้อง'],['contact_title','คำนำหน้าผู้ติดต่อ','dl',TITLES],['contact_name','ผู้ติดต่อ'],['phone','เบอร์โทร'],['status','สถานะ','sel',STAT],['notes','พฤติการณ์ / หมายเหตุ','ta']])}};
 function inp(f,v){const[k,l,t,o]=f,val=esc(v||'');
  if(t==='sel')return`<select id="f_${k}">${o.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
  if(t==='ta')return`<textarea id="f_${k}" rows="3">${val}</textarea>`;
- if(t==='dl')return`<input id="f_${k}" list="dl_${k}" value="${val}"><datalist id="dl_${k}">${o.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+ if(t==='dl'){CBO['f_'+k]=o;return`<div class="cbw"><input id="f_${k}" value="${val}" autocomplete="off" placeholder="เลือกจากรายการ หรือพิมพ์เอง" onfocus="cbShow('f_${k}',1)" oninput="cbShow('f_${k}')" onblur="cbHide('f_${k}')"><span class="cbx" onmousedown="event.preventDefault();cbTog('f_${k}')">▾</span><div class="cbl" id="cbl_${k}"></div></div>`}
+ if(t==='ro')return`<input id="f_${k}" value="${val}" readonly tabindex="-1" placeholder="(ยังไม่มีในระบบ - ให้ Admin เพิ่มที่ชีต Village_Master)" style="background:#f1f5f9;color:#334155">`;
  if(t==='ll')return`<input id="f_${k}" value="${val}" placeholder="14.9891, 103.1132"><div class="row"><button type="button" class="g" onclick="useGps('f_${k}')">ใช้ GPS ปัจจุบัน</button><button type="button" class="g" onclick="pickMap('f_${k}')">จิ้มบนแผนที่</button></div>`;
  return`<input id="f_${k}" value="${val}">`}
+// ช่องเลือก/พิมพ์เอง: รายการพื้นหลังดำ ตัวหนังสือขาว (ดู่ในมือถือชัด)
+const CBO={};
+function cbShow(id,all){const i=$('#'+id),l=$('#cbl_'+id.slice(2));if(!i||!l)return;const q=all?'':i.value.trim().toLowerCase(),a=(CBO[id]||[]).filter(x=>!q||String(x).toLowerCase().indexOf(q)>=0);
+ if(!a.length){l.style.display='none';return}
+ l.innerHTML=a.map(x=>`<div onmousedown="event.preventDefault();cbPick('${id}',this.textContent)">${esc(x)}</div>`).join('');l.style.display='block'}
+function cbHide(id){const l=$('#cbl_'+id.slice(2));if(l)l.style.display='none'}
+function cbTog(id){const l=$('#cbl_'+id.slice(2));if(l&&l.style.display==='block')return cbHide(id);$('#'+id).focus();cbShow(id,1)}
+function cbPick(id,v){const i=$('#'+id);i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));cbHide(id)}
+// พิมพ์/เลือก ตำบล + หมู่ที่ แล้วชื่อหมู่บ้านขึ้นเอง และรายการหมู่ที่ปรับตามตำบล
+function areaInit(){const s=$('#f_subdistrict'),m=$('#f_moo'),v=$('#f_village_name');if(!s||!m||!v)return;
+ const sync=first=>{const sub=s.value.trim(),moo=P2(m.value),vm=(D.Village_Master||[]).find(x=>x.subdistrict===sub&&P2(x.moo)===moo);if(vm&&vm.village_name)v.value=vm.village_name;else if(!first)v.value=''};
+ const mooList=()=>{CBO.f_moo=optMoo(s.value.trim())};
+ ['input','change'].forEach(ev=>{s.addEventListener(ev,()=>{mooList();sync()});m.addEventListener(ev,()=>sync())});mooList();sync(true)}
 let CUR=null;
 function form(tbl,row){CUR={tbl,row,idk:row?Object.keys(row)[0]:null};const fm=FM[tbl];
  openM(`<h3>${row?'แก้ไข':'เพิ่ม'} ${fm.t}</h3>`+fm.f().map(f=>`<div class="fld"><label>${f[1]}</label>${inp(f,row?row[f[0]]:'')}</div>`).join('')+
- `<div id="ferr" style="color:#dc2626;margin-top:6px"></div><div class="row"><button id="sv" class="ok" onclick="submitForm()">บันทึก</button><button class="g" onclick="closeM()">ยกเลิก</button></div>`);imgInit(tbl,row)}
+ `<div id="ferr" style="color:#dc2626;margin-top:6px"></div><div class="row"><button id="sv" class="ok" onclick="submitForm()">บันทึก</button><button class="g" onclick="closeM()">ยกเลิก</button></div>`);imgInit(tbl,row);areaInit()}
 function formData(){const d={};FM[CUR.tbl].f().forEach(f=>d[f[0]]=$('#f_'+f[0]).value.trim());if(/^\d$/.test(d.moo||''))d.moo='0'+d.moo;return d}
 function useGps(id){if(!navigator.geolocation)return toast('ไม่รองรับ GPS');navigator.geolocation.getCurrentPosition(p=>$('#'+id).value=p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5),()=>toast('ไม่ได้รับอนุญาต GPS'),{enableHighAccuracy:true})}
 function pickMap(id){const keep=formData();$('#m').classList.remove('on');$('#panel').style.display='none';toast('แตะตำแหน่งบนแผนที่');
@@ -236,14 +349,14 @@ let CMP=[];
 async function complaintList(){try{const a=CMP=await api('complaints');
  const line=(l,v)=>v?`${l}: ${esc(v)}<br>`:'';
  openM(`<h3>ชีทร้องเรียนภาคประชาชน (${a.length})</h3>`+a.map((r,n)=>`<div class="it"><b>${esc(r.complaint_id)}</b> <span class="tag" style="background:#475569">${esc(r.risk_type||r.target_category)}</span><br>
- ${line('ชื่อ-สกุล',r.target_name)}${line('ชื่อเล่น/นามแฝง',r.target_nickname)}${line('รายละเอียด',r.behavior_detail)}${line('ที่อยู่ที่แจ้ง',r.address)}${line('ตำบล',r.subdistrict)}${line('หมู่ที่',r.moo)}${line('หมู่บ้าน',r.village_name)}
- <small>ผู้แจ้ง: <span id="n_${esc(r.complaint_id)}">${esc(r.informant_first_name)} ${esc(r.informant_last_name)}</span> | ${esc(r.created_at)}</small>
- <div class="row">${lv()>=2?`<select onchange="setStat('${esc(r.complaint_id)}',this.value)">${['รอตรวจสอบ','กำลังดำเนินการ','ปิดเรื่อง'].map(s=>`<option ${s===r.review_status?'selected':''}>${s}</option>`).join('')}</select><button class="g" onclick="reveal('${esc(r.complaint_id)}')">ดูผู้แจ้ง</button><button onclick="addrForm(${n})">แปลงที่อยู่</button>`:`<small>${esc(r.review_status)}</small>`}
+ ${line('ชื่อ-สกุล',r.target_name?(r.target_title||'')+r.target_name:'')}${line('ชื่อเล่น/นามแฝง',r.target_nickname)}${line('รายละเอียด',r.behavior_detail)}${line('ที่อยู่ที่แจ้ง',r.address)}${line('ตำบล',r.subdistrict)}${line('หมู่ที่',r.moo)}${line('หมู่บ้าน',r.village_name)}
+ ${r.linked_record?'<small>✔ แยกเข้ากลุ่มแล้ว</small><br>':''}<small>ผู้แจ้ง: <span id="n_${esc(r.complaint_id)}">${esc(r.informant_first_name)} ${esc(r.informant_last_name)}</span> | ${esc(r.created_at)}</small>
+ <div class="row">${lv()>=2?`<select onchange="setStat('${esc(r.complaint_id)}',this.value)">${['รอตรวจสอบ','กำลังดำเนินการ','ปิดเรื่อง'].map(s=>`<option ${s===r.review_status?'selected':''}>${s}</option>`).join('')}</select><button class="ok" onclick="cmpConv(${n})">แก้ไข / แยกกลุ่ม</button><button class="g" onclick="reveal('${esc(r.complaint_id)}')">ดูผู้แจ้ง</button><button onclick="addrForm(${n})">แปลงที่อยู่</button>`:`<small>${esc(r.review_status)}</small>`}
  ${pll(r.lat_lng)?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${esc(r.lat_lng.replace(/\s/g,''))}">ดูพิกัด</a>`:''}</div></div>`).join('')+closeBtn())}catch(e){toast(e.message)}}
-const ADDR=[['subdistrict','ตำบล'],['moo','หมู่ที่'],['village_name','หมู่บ้าน'],['lat_lng','พิกัด (lat, lng)','ll']];
-function addrForm(n){const r=CMP[n];FM.Addr={f:()=>ADDR};CUR={tbl:'Addr'};
- openM(`<h3>แปลงที่อยู่ ${esc(r.complaint_id)}</h3><p>ที่อยู่ที่แจ้ง: ${esc(r.address||'-')}</p>`+ADDR.map(f=>`<div class="fld"><label>${f[1]}</label>${inp(f,r[f[0]])}</div>`).join('')+
- `<div class="row"><button class="ok" onclick="addrSave(${n})">บันทึก</button><button class="g" onclick="complaintList()">ย้อนกลับ</button></div>`)}
+const ADDR=()=>[['subdistrict','ตำบล','dl',optSub()],['moo','หมู่ที่','dl',optMoo()],['village_name','หมู่บ้าน (ขึ้นให้อัตโนมัติ)','ro'],['lat_lng','พิกัด (lat, lng)','ll']];
+function addrForm(n){const r=CMP[n];FM.Addr={f:ADDR};CUR={tbl:'Addr'};
+ openM(`<h3>แปลงที่อยู่ ${esc(r.complaint_id)}</h3><p>ที่อยู่ที่แจ้ง: ${esc(r.address||'-')}</p>`+ADDR().map(f=>`<div class="fld"><label>${f[1]}</label>${inp(f,r[f[0]])}</div>`).join('')+
+ `<div class="row"><button class="ok" onclick="addrSave(${n})">บันทึก</button><button class="g" onclick="complaintList()">ย้อนกลับ</button></div>`);areaInit()}
 async function addrSave(n){try{await api('save',{table:'Intake_Sheet',data:Object.assign({complaint_id:CMP[n].complaint_id},formData())});toast('บันทึกที่อยู่แล้ว');complaintList()}catch(e){toast(e.message)}}
 async function reveal(id){try{const r=await api('reveal',{id});$('#n_'+id).textContent=(r.name.trim()||'ไม่ระบุชื่อ')+(r.phone?' โทร '+r.phone:'')}catch(e){toast(e.message)}}
 async function setStat(id,s){try{await api('save',{table:'Intake_Sheet',data:{complaint_id:id,review_status:s}});toast('อัปเดตสถานะแล้ว')}catch(e){toast(e.message)}}
@@ -258,7 +371,7 @@ function planOpen(id){const p=D.Operation_Plans.find(x=>x.plan_id===id);if(!p)re
  const its=D.Operation_Plan_Items.filter(x=>x.plan_id===id).sort((a,b)=>(+a.sequence_number)-(+b.sequence_number));
  PLAN={mode:'view',id,date:p.operation_date,name:p.plan_name,sel:its.map(x=>({k:x.target_type+'|'+x.target_id,note:x.operator_name}))};closeM();planView()}
 function planSel(){const p=$('#planp');p.style.display='block';$('#planv').style.display='none';
- p.innerHTML=`<h4 style="margin:0 0 6px">${PLAN.id?'แก้ไข':'สร้าง'}แผนปฏิบัติการ</h4><div class="fld"><label>วันที่ปฏิบัติการ*</label><input type="date" id="pd" value="${esc(PLAN.date)}" onchange="planList()"></div><div class="fld"><label>ชื่อแผน</label><input id="pn" value="${esc(PLAN.name)}"></div><div class="fld"><label>ค้นหารายชื่อ (หรือแตะหมุดบนแผนที่เพื่อเลือก)</label><input id="ps" oninput="planList()" placeholder="พิมพ์ชื่อ / ตำบล / ประเภท"></div><div id="pl"></div><div class="row"><button class="ok" onclick="planConfirm()">ยืนยัน</button><button class="g" onclick="planClose()">ยกเลิก</button></div>`;
+ p.innerHTML=`<button class="xb" onclick="planClose()">✕</button><h4 style="margin:0 0 6px">${PLAN.id?'แก้ไข':'สร้าง'}แผนปฏิบัติการ</h4><div class="fld"><label>วันที่ปฏิบัติการ*</label><input type="date" id="pd" value="${esc(PLAN.date)}" onchange="planList()"></div><div class="fld"><label>ชื่อแผน</label><input id="pn" value="${esc(PLAN.name)}"></div><div class="fld"><label>ค้นหารายชื่อ (หรือแตะหมุดบนแผนที่เพื่อเลือก)</label><input id="ps" oninput="planList()" placeholder="พิมพ์ชื่อ / ตำบล / ประเภท"></div><div id="pl"></div><div class="row"><button class="ok" onclick="planConfirm()">ยืนยัน</button><button class="g" onclick="planClose()">ยกเลิก</button></div>`;
  planList();render()}
 function planList(){const b=$('#pl');if(!b)return;
  if(!$('#pd').value){b.innerHTML='<small>เลือกวันที่ปฏิบัติการก่อน</small>';return}
@@ -273,29 +386,27 @@ function planConfirm(){PLAN.date=$('#pd').value;PLAN.name=$('#pn').value.trim();
  PLAN.mode='view';$('#planp').style.display='none';planView()}
 function planView(){render();const rows=PLAN.sel.map((s,k)=>{const i=itemByKey(s.k);if(!i)return '';return `<div class="it" style="cursor:pointer" onclick="planGo(${k})"><b>${k+1}.</b> ${esc(i.name)}<br><small>หมู่ที่ ${esc(i.r.moo)} ต.${esc(i.r.subdistrict)}${i.ll?'':' (พิกัดกลางหมู่บ้าน)'}</small>${s.note?`<br>${esc(s.note)}`:''}</div>`}).join('');
  const v=$('#planv');v.style.display='block';$('#planp').style.display='none';
- v.innerHTML=`<b>แผนปฏิบัติการวันที่ ${esc(PLAN.date)}</b>${PLAN.name?`<br><small>${esc(PLAN.name)}</small>`:''}${rows}<div class="row">${lv()>=2?'<button onclick="planEdit()">แก้ไข</button><button class="ok" onclick="planSave()">บันทึก</button>':''}<button class="g" onclick="planClose()">ปิด</button></div>`;
+ v.innerHTML=`<button class="xb" onclick="planClose()">✕</button><b>แผนปฏิบัติการวันที่ ${esc(PLAN.date)}</b>${PLAN.name?`<br><small>${esc(PLAN.name)}</small>`:''}${rows}<div class="row">${lv()>=2?'<button onclick="planEdit()">แก้ไข</button><button class="ok" onclick="planSave()">บันทึก</button>':''}<button class="g" onclick="planClose()">ปิด</button></div>`;
  const pts=PLAN.sel.map(s=>itemByKey(s.k)).filter(Boolean).map(pos).filter(Boolean);if(pts.length)map.fitBounds(pts,{paddingTopLeft:[300,60],paddingBottomRight:[40,40],maxZoom:17})}
 function planGo(k){const m=PLAN.mk&&PLAN.mk[k];if(m){map.flyTo(m.getLatLng(),17);setTimeout(()=>m.openPopup(),700)}}
 function planEdit(){PLAN.mode='sel';planSel()}
 function planClose(){PLAN=null;$('#planp').style.display='none';$('#planv').style.display='none';render()}
 async function planSave(){try{const d=await api('saveplan',{data:{plan_id:PLAN.id,operation_date:PLAN.date,plan_name:PLAN.name,items:PLAN.sel.map(s=>{const i=itemByKey(s.k);return i?{target_type:i.tbl,target_id:i.id,operator_name:s.note}:null}).filter(Boolean)}});PLAN.id=d.id;toast('บันทึกแผนแล้ว');await reload()}catch(e){toast(e.message)}}
 /* ---- ตารางรายชื่อใต้แผนที่ (ปิดไว้เป็นค่าปกติ) ---- */
-const SUBORDER=['ลำปลายมาศ','หนองคู','โคกกลาง','บ้านยาง','หนองโดน','ผไทรินทร์','หนองกระทิง','หินโคน','โคกล่าม','โคกสะอาด'];
+const SUBORDER=SAT.concat(MORE);
 let TBL=false;
-function tblToggle(on){TBL=on===undefined?!TBL:!!on;$('#tbl').style.display=TBL?'flex':'none';$('#tblh').style.display=TBL?'none':'block';document.body.classList.toggle('tbl-open',TBL);if(TBL)tblRender()}
+function tblToggle(on){TBL=on===undefined?!TBL:!!on;$('#tbl').style.display=TBL?'flex':'none';$('#tblh').textContent=TBL?'▼ รายชื่อ':'▲ รายชื่อ';document.body.classList.toggle('tbl-open',TBL);if(TBL)tblRender()}
 function subRanks(){const r={};let n=0;SUBORDER.forEach(s=>r[s]=n++);(D.Village_Master||[]).forEach(v=>{if(v.subdistrict&&!(v.subdistrict in r))r[v.subdistrict]=n++});return r}
 const tblName=i=>i.kind==='L'?[i.r.location_name||'','',i.r.nickname||'']:[i.r.first_name||'',i.r.last_name||'',i.r.nickname||''];
-function tblAll(on){if(on)HIDE.clear();else Object.keys(allKeys()).forEach(k=>HIDE.add(k));render();panel()}
+function tblAll(on){F=on?{type:null,sub:null,moo:null}:{type:'__none',sub:null,moo:null};render();panel();subPanel()}
 function tblGo(n){if(!pos(ITEMS[n]))return toast('ยังไม่มีพิกัด');tblToggle(false);goTo(n)}
 function tblRender(){if(!TBL||!D.People1_Database)return;
- const keys=allKeys(),grp=(t,p)=>`<span class="tg"><b>${t}:</b>`+Object.keys(keys).filter(k=>k[0]===p).map(k=>`<span class="chip ${HIDE.has(k)?'off':''}" onclick="tog('${esc(k)}')"><span class="dot" style="background:${keys[k][1]}"></span>${esc(keys[k][0])}</span>`).join('')+'</span>';
- $('#tchips').innerHTML=grp('กลุ่มเสี่ยง','R')+grp('บุคคลทั่วไป','G')+grp('สถานที่','L');
- const q=$('#tq').value.trim().toLowerCase(),sr=subRanks(),rk=i=>{const x=sr[i.r.subdistrict];return x===undefined?1e6:x};
- const a=ITEMS.filter(i=>!HIDE.has(i.key)&&(!q||(Object.values(i.r).join(' ')+' '+i.cat).toLowerCase().indexOf(q)>=0))
+  const q=$('#tq').value.trim().toLowerCase(),sr=subRanks(),rk=i=>{const x=sr[i.r.subdistrict];return x===undefined?1e6:x};
+ const a=ITEMS.filter(i=>vis(i)&&(!q||(Object.values(i.r).join(' ')+' '+i.cat).toLowerCase().indexOf(q)>=0))
   .sort((x,y)=>rk(x)-rk(y)||String(x.r.subdistrict).localeCompare(String(y.r.subdistrict),'th')||((parseInt(x.r.moo,10)||999)-(parseInt(y.r.moo,10)||999))||tblName(x)[0].localeCompare(tblName(y)[0],'th')||tblName(x)[1].localeCompare(tblName(y)[1],'th'));
  const w=$('#twrap'),st=w.scrollTop;
- $('#tbody').innerHTML=a.map(i=>{const n=tblName(i);return `<tr><td><span class="tag" style="background:${i.color}">${esc(i.cat)}</span></td><td>${esc(i.r.subdistrict)}</td><td>${esc(i.r.moo)}</td><td>${esc(n[0])}</td><td>${esc(n[1])}</td><td>${esc(n[2])}</td><td style="white-space:nowrap">${lv()>=2?`<button onclick="editItem('${i.tbl}','${esc(i.id)}')">แก้ไข</button>`:''}<button class="g" onclick="tblGo(${ITEMS.indexOf(i)})" title="ดูบนแผนที่">📍</button></td></tr>`}).join('')||'<tr><td colspan="7"><small>ไม่มีข้อมูลตามตัวกรอง</small></td></tr>';
- w.scrollTop=st;$('#tcnt').textContent=a.length+' / '+ITEMS.length+' รายการ'}
+ $('#tbody').innerHTML=a.map(i=>{const n=tblName(i);return `<tr><td class="fv" onclick="setF('type','${esc(i.key)}')" title="คลิก = เลือกเฉพาะประเภทนี้"><span class="tag" style="background:${i.color}">${icoOf(i.kind,i.cat)} ${esc(i.cat)}</span></td><td class="fv" onclick="setF('sub','${esc(i.r.subdistrict)}')" title="คลิก = เลือกเฉพาะตำบลนี้">${esc(i.r.subdistrict)}</td><td class="fv" onclick="setF('moo','${esc(P2(i.r.moo))}')" title="คลิก = เลือกเฉพาะหมู่นี้">${esc(i.r.moo)}</td><td>${i.kind==='L'?'':esc(i.r.name_title||'')}</td><td>${esc(n[0])}</td><td>${esc(n[1])}</td><td>${esc(n[2])}</td><td style="white-space:nowrap">${lv()>=2?`<button onclick="editItem('${i.tbl}','${esc(i.id)}')">แก้ไข</button>`:''}<button onclick="showDetail('${i.tbl}','${esc(i.id)}')">รายละเอียด</button><button class="ln" onclick="shareLine('${i.tbl}','${esc(i.id)}')">แชร์</button><button class="g" onclick="tblGo(${ITEMS.indexOf(i)})" title="ดูบนแผนที่">📍</button></td></tr>`}).join('')||'<tr><td colspan="8"><small>ไม่มีข้อมูลตามตัวกรอง</small></td></tr>';
+ w.scrollTop=st;$('#tcnt').textContent=a.length+' / '+ITEMS.length+' รายการ';[['type','#th_type'],['sub','#th_sub'],['moo','#th_moo']].forEach(x=>{const e=$(x[1]);if(e)e.classList.toggle('act',F[x[0]]!==null)})}
 const _render0=render;render=function(){_render0.apply(this,arguments);tblRender()};
 const IMGT=['People1_Database','People2_Database','Locations_Database'],IMGC={};let IMG={ex:['','',''],del:[0,0,0],pend:[]},LB={a:[],i:0};
 const fidOf=u=>{const m=String(u||'').match(/\/d\/([^\/?]+)/);return m?m[1]:''};
@@ -325,7 +436,7 @@ async function saveImgs(tbl,id){try{
  }catch(e){toast('บันทึกข้อมูลแล้ว แต่รูปมีปัญหา: '+e.message)}}
 /* ---- ผู้ใช้ออนไลน์ ---- */
 let ONLINE=[],SHARE=true,pinging=false,again=false;
-try{SHARE=localStorage.share!=='0'}catch(e){}
+
 const onlineLayer=L.layerGroup().addTo(map),OM={};
 async function ping(){if(!TOKEN)return;if(pinging){again=true;return}pinging=true;
  try{ONLINE=await api('ping',SHARE&&ME?{lat:ME.ll[0],lng:ME.ll[1],acc:Math.round(ME.c.getRadius())}:{})}catch(e){ONLINE=[]}
@@ -339,11 +450,99 @@ function showOnline(){const seen={};
  $('#onb').textContent='👥 '+ONLINE.length;fillOnline()}
 function fillOnline(){const b=$('#onl');if(!b)return;
  b.innerHTML=ONLINE.map(u=>`<div class="it"><b>${esc(u.name)}</b> <small>(${esc(u.role)})${u.me?' - คุณ':''}</small><br>${u.lat===undefined?'<small>ไม่ได้แชร์ตำแหน่ง</small>':`<button class="g" onclick="goUser('${esc(u.id)}')">ดูบนแผนที่</button>`}</div>`).join('')||'<small>ยังไม่มีข้อมูล กำลังเชื่อมต่อ...</small>'}
-function onlineList(){openM(`<h3>ออนไลน์ขณะนี้</h3><label><input type="checkbox" ${SHARE?'checked':''} onchange="setShare(this.checked)"> แชร์ตำแหน่งของฉัน</label><div id="onl"></div>`+closeBtn());fillOnline();ping()}
+function onlineList(){openM(`<h3>ออนไลน์ขณะนี้</h3><div id="onl"></div>`+closeBtn());fillOnline();ping()}
 function setShare(v){SHARE=v;try{localStorage.share=v?'1':'0'}catch(e){}ping()}
 function goUser(id){const u=ONLINE.find(x=>x.id===id);if(!u||u.lat===undefined)return;closeM();FOLLOW=false;map.flyTo([u.lat,u.lng],17);if(OM[id])OM[id].openPopup()}
+
+/* ---- แชร์ไลน์: ไอคอน ชื่อ : ประเภท : ตำบล หมู่ที่ ชื่อบ้าน : โทร. + ลิงก์นำทาง (เฉพาะที่มีพิกัดจริง) ---- */
+function shareLine(tbl,id){const i=ITEMS.find(x=>x.tbl===tbl&&x.id===id);if(!i)return;const r=i.r;
+ const parts=[icoOf(i.kind,i.cat)+' '+nm(i),i.cat,'ต.'+r.subdistrict+' หมู่ที่ '+r.moo+(r.village_name?' '+r.village_name:'')];
+ if(i.phone)parts.push('โทร.'+i.phone);
+ let t=parts.join(' : ');if(i.ll)t+='\nhttps://www.google.com/maps/dir/?api=1&destination='+i.ll[0]+','+i.ll[1];
+ window.open('https://line.me/R/msg/text/?'+encodeURIComponent(t),'_blank')}
+/* ---- ปุ่มเพิ่มรายการ: ซ่อนกลุ่มที่ผู้ใช้ไม่มีสิทธิ์ ---- */
+function fabPerm(){const t=(USER&&USER.types)||[];
+ ['R','L','G'].forEach(g=>{const arr=g==='R'?RISK:g==='L'?LOCT:POSDEF,ok=!t.length||t.indexOf(GLBL[g])>=0||arr.some(x=>t.indexOf(x)>=0),b=$('#fab'+g);if(b)b.style.display=ok?'':'none'})}
+/* ---- รายละเอียดทั้งหมด + การดำเนินการ (ล่างสุด) ---- */
+function showDetail(tbl,id){const i=ITEMS.find(x=>x.tbl===tbl&&x.id===id);if(!i)return;map.closePopup();const r=i.r,p=pos(i);
+ const rows=Object.keys(LAB).filter(k=>r[k]!==undefined&&String(r[k]).trim()!=='').map(k=>`<tr><td style="width:38%;color:#64748b">${LAB[k]}</td><td>${esc(r[k])}</td></tr>`).join('');
+ const cs=D.Case_History.filter(x=>x.person_id===id).sort((a,b)=>String(b.case_date).localeCompare(String(a.case_date)));
+ openM(`<h3>${icoOf(i.kind,i.cat)} ${esc(i.name)}</h3><span class="tag" style="background:${i.color}">${esc(i.cat)}</span>${i.ll?'':' <small>(พิกัดกลางหมู่บ้าน)</small>'}<table style="margin-top:8px">${rows}</table>${imgsHtml(r)}
+ <div class="row">${i.phone?`<a class="btn ln" href="tel:${esc(i.phone.split(',')[0].trim())}">โทร</a>`:''}${p?`<a class="btn ln" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p[0]},${p[1]}">นำทาง</a>`:''}<button class="ln" onclick="shareLine('${tbl}','${esc(id)}')">แชร์ไลน์</button>${lv()>=2?`<button class="g" onclick="closeM();editItem('${tbl}','${esc(id)}')">แก้ไข</button>`:''}</div>
+ <h4 style="margin:14px 0 4px">การดำเนินการ</h4>`+
+ (cs.map(c=>`<div class="it"><b>${esc(thDate(c.case_date))}</b> <span class="tag" style="background:#475569">${esc(c.case_type)}</span>${lv()>=3?` <button class="r" style="padding:2px 8px" onclick="actDel('${esc(c.case_id)}','${tbl}','${esc(id)}')">ลบ</button>`:''}<br><small>${esc(c.short_detail||'')}${c.created_by?' · บันทึกโดย '+esc(c.created_by):''}</small></div>`).join('')||'<small>ยังไม่มีการดำเนินการ</small>')+
+ (lv()>=2?`<div class="it"><b>+ เพิ่มการดำเนินการ</b><div class="fld"><label>การดำเนินการ (เลือกหรือพิมพ์เอง)</label>${inp(['act_type','','dl',ACT],'')}</div><div class="fld"><label>วันที่ เดือน ปี</label><input type="date" id="act_date" value="${todayIso()}"></div><div class="fld"><label>รายละเอียด</label><textarea id="act_detail" rows="2"></textarea></div><button class="ok" onclick="actSave('${tbl}','${esc(id)}')">บันทึกการดำเนินการ</button></div>`:'')+closeBtn())}
+async function actSave(tbl,id){const i=ITEMS.find(x=>x.tbl===tbl&&x.id===id),t=$('#f_act_type').value.trim(),dt=$('#act_date').value;
+ if(!t)return toast('เลือกหรือพิมพ์การดำเนินการก่อน');if(!dt)return toast('เลือกวันที่ก่อน');
+ try{const L=i.kind==='L';await api('save',{table:'Case_History',data:{person_id:id,subdistrict:i.r.subdistrict,moo:i.r.moo,first_name:L?i.r.location_name:i.r.first_name,last_name:L?'':i.r.last_name,case_type:t,case_date:dt,short_detail:$('#act_detail').value.trim()}});toast('บันทึกการดำเนินการแล้ว');await reload();showDetail(tbl,id)}catch(e){toast(e.message)}}
+async function actDel(cid,tbl,id){if(!confirm('ลบการดำเนินการนี้?'))return;try{await api('delete',{table:'Case_History',id:cid});await reload();showDetail(tbl,id)}catch(e){toast(e.message)}}
+/* ---- ชีทร้องเรียน: แก้ไข แล้วแยกเข้ากลุ่ม/ประเภท พร้อมบันทึก "ดำเนินการตามร้องเรียน" ---- */
+const GTBL={R:'People2_Database',G:'People1_Database',L:'Locations_Database'};let CONV={};
+function cmpConv(n,g,keep){const r=CMP[n];
+ if(r.linked_record&&!g){const q=r.linked_record.split('|');if(ITEMS.some(x=>x.tbl===q[0]&&x.id===q[1])){closeM();return editItem(q[0],q[1])}}
+ g=g||(r.target_category==='สถานที่ / จุดสำคัญ'?'L':r.target_category==='บุคคลทั่วไป'?'G':'R');
+ const tbl=GTBL[g],tm=String(r.target_name||'').trim().match(/^(นางสาว|นาย|นาง)?\s*(\S*)\s*(.*)$/)||[];
+ const V=Object.assign({risk_type:String(r.risk_type||'').split(',')[0].trim(),name_title:r.target_title||tm[1]||'',first_name:tm[2]||'',last_name:tm[3]||'',nickname:r.target_nickname||'',location_name:r.target_nickname||r.target_name||'',subdistrict:r.subdistrict,moo:r.moo,village_name:r.village_name,actual_lat_lng:r.lat_lng,lat_lng:r.lat_lng,notes:(r.behavior_detail||'')+(r.address?' | ที่อยู่: '+r.address:'')},keep||{});
+ CUR={tbl,row:null,idk:null};CONV={n,g,tbl};
+ openM(`<h3>แก้ไข / แยกกลุ่ม ${esc(r.complaint_id)}</h3><p class="sub">${esc(r.behavior_detail||'')}</p><div class="fld"><label>แยกเข้ากลุ่ม</label><select id="cv_g" onchange="cmpGrp()">${[['R','กลุ่มเสี่ยง'],['G','บุคคลทั่วไป'],['L','สถานที่']].map(x=>`<option value="${x[0]}" ${x[0]===g?'selected':''}>${x[1]}</option>`).join('')}</select></div>`+
+  FM[tbl].f().map(f=>`<div class="fld"><label>${f[1]}</label>${inp(f,V[f[0]])}</div>`).join('')+
+  `<div class="fld"><label>วันที่ดำเนินการตามร้องเรียน (วัน เดือน ปี)</label><input type="date" id="cv_date" value="${todayIso()}"></div><div class="fld"><label>สถานะเรื่องร้องเรียน</label><select id="cv_status">${['กำลังดำเนินการ','ปิดเรื่อง','รอตรวจสอบ'].map(x=>`<option>${x}</option>`).join('')}</select></div><div id="ferr" style="color:#dc2626"></div><div class="row"><button class="ok" id="cvs" onclick="cmpConvSave()">บันทึก + แยกเข้ากลุ่ม</button><button class="g" onclick="complaintList()">ย้อนกลับ</button></div>`);areaInit()}
+function cmpGrp(){const keep={};document.querySelectorAll('#mb [id^="f_"]').forEach(e=>keep[e.id.slice(2)]=e.value);cmpConv(CONV.n,$('#cv_g').value,keep)}
+async function cmpConvSave(){const r=CMP[CONV.n],tbl=CONV.tbl,d=formData();
+ for(const f of FM[tbl].f())if(f[1].endsWith('*')&&!d[f[0]])return toast('กรอก '+f[1].replace('*','')+' ก่อน');
+ const dt=$('#cv_date').value;if(!dt)return toast('เลือกวันที่ดำเนินการ');
+ $('#cvs').disabled=true;
+ try{const sv=await api('save',{table:tbl,data:d}),L=tbl==='Locations_Database';
+  await api('save',{table:'Case_History',data:{person_id:sv.id,subdistrict:d.subdistrict,moo:d.moo,first_name:L?d.location_name:d.first_name,last_name:L?'':d.last_name,case_type:'ดำเนินการตามร้องเรียน',case_date:dt,short_detail:'ตามเรื่องร้องเรียน '+r.complaint_id}});
+  await api('save',{table:'Intake_Sheet',data:{complaint_id:r.complaint_id,review_status:$('#cv_status').value,linked_record:tbl+'|'+sv.id}});
+  toast('แยกเข้ากลุ่มและบันทึกการดำเนินการแล้ว');await reload();complaintList()}
+ catch(e){if($('#ferr'))$('#ferr').textContent=e.message;toast(e.message)}finally{if($('#cvs'))$('#cvs').disabled=false}}
+/* ---- พิมพ์ / PDF  A4 แนวตั้ง: ติ๊กเลือกประเภทก่อนพิมพ์ ---- */
+function printList(){tp();const keys=allKeys();
+ const grp=(t,g)=>{const ks=Object.keys(keys).filter(k=>k[0]===g);if(!ks.length)return '';
+  return `<div class="fg" onclick="prGrp('${g}')">${t}</div>`+ks.map(k=>`<label class="pk2"><input type="checkbox" class="prk" value="${esc(k)}" ${onT(k)?'checked':''}> ${icoOf(g,keys[k][0])} ${esc(keys[k][0])}</label>`).join('')};
+ const sub=F.sub==='__SAT'?'เขต สภ.ลำปลายมาศ':F.sub==='__OUT'?'นอกเขต':F.sub?'ต.'+F.sub:'ทุกตำบล';
+ openM(`<h3>🖨 พิมพ์ / PDF (A4 แนวตั้ง)</h3><small>ติ๊กเลือกประเภทที่ต้องการพิมพ์ · พื้นที่: ${esc(sub)}${F.moo?' ม.'+esc(F.moo):' ทุกหมู่'} (เปลี่ยนได้ที่ปุ่ม 🏘️)</small><div class="row"><button class="g" onclick="prSet(1)">เลือกทั้งหมด</button><button class="g" onclick="prSet(0)">ล้างทั้งหมด</button></div>`+grp('กลุ่มเสี่ยง','R')+grp('บุคคลทั่วไป','G')+grp('สถานที่','L')+`<div class="fg" style="cursor:default">ช่อง "หมายเหตุ" ให้ใส่ข้อมูลอะไร (ติ๊กได้หลายช่อง / ไม่ติ๊ก = เว้นว่าง)</div>${[['phone','เบอร์โทร',1],['notes','หมายเหตุเดิม'],['nickname','ชื่อเล่น'],['subdistrict','ตำบล'],['moo','หมู่ที่'],['village','ชื่อหมู่บ้าน'],['latlng','พิกัด'],['status','สถานะ (สถานที่)'],['contact','ผู้ติดต่อ (สถานที่)']].map(x=>`<label class="pk2"><input type="checkbox" class="prn" value="${x[0]}" ${x[2]?'checked':''}> ${x[1]}</label>`).join('')}<div class="row"><button class="ok" onclick="printGo()">🖨 พิมพ์ / บันทึก PDF</button><button class="g" onclick="closeM()">ยกเลิก</button></div>`)}
+function prSet(on){document.querySelectorAll('.prk').forEach(b=>b.checked=!!on)}
+function prGrp(g){const bs=[...document.querySelectorAll('.prk')].filter(b=>b.value[0]===g),all=bs.every(b=>b.checked);bs.forEach(b=>b.checked=!all)}
+function printGo(){const sel=new Set([...document.querySelectorAll('.prk:checked')].map(b=>b.value));if(!sel.size)return toast('ติ๊กเลือกประเภทอย่างน้อย 1 อย่าง');
+ const a=ITEMS.filter(i=>sel.has(i.key)&&visArea(i));if(!a.length)return toast('ไม่มีรายการตามประเภท/พื้นที่ที่เลือก');closeM();
+ const sr=subRanks(),rk=x=>sr[x.r.subdistrict]===undefined?1e6:sr[x.r.subdistrict];
+ a.sort((x,y)=>rk(x)-rk(y)||String(x.r.subdistrict).localeCompare(String(y.r.subdistrict),'th')||((parseInt(x.r.moo,10)||999)-(parseInt(y.r.moo,10)||999))||nm(x).localeCompare(nm(y),'th'));
+ const cats=uniq(a.map(i=>i.cat)),label=cats.length===1?cats[0]:'('+(cats.length>4?cats.slice(0,4).join(' ')+' ฯลฯ':cats.join(' '))+')';
+ const sub=F.sub==='__SAT'?'เขต สภ.ลำปลายมาศ':F.sub==='__OUT'?'นอกเขต':F.sub?'ต.'+F.sub:'',area=[sub,F.moo?'ม.'+F.moo:''].filter(Boolean).join(' ');
+ const nf=[...document.querySelectorAll('.prn:checked')].map(b=>b.value);
+ const noteOf=i=>{const r=i.r,m={phone:i.phone,notes:r.notes,nickname:r.nickname,subdistrict:r.subdistrict?'ต.'+r.subdistrict:'',moo:r.moo?'ม.'+r.moo:'',village:r.village_name,latlng:r.actual_lat_lng||r.lat_lng,status:r.status,contact:((r.contact_title||'')+(r.contact_name||'')).trim()};return nf.map(k=>m[k]).filter(Boolean).join(' · ')};
+ const cols=[['ลำดับ',7],['ยศ - ชื่อ - สกุล',33],['ตำแหน่ง',33],['หมายเหตุ',27]];
+ let n=0,last='',rows='';
+  a.forEach(i=>{const r=i.r;
+  if(r.subdistrict!==last){last=r.subdistrict;rows+=`<tr class="g"><td colspan="4">ต.${esc(r.subdistrict)}</td></tr>`}
+  const L=i.kind==='L',nameFull=L?(r.location_name||''):((r.name_title||'')+(r.first_name||'')+' '+(r.last_name||'')).trim();
+  rows+=`<tr><td class="c">${++n}</td><td>${esc(nameFull)}</td><td>${esc(i.cat)}${r.moo?' ม.'+esc(r.moo):''}${r.village_name?' '+esc(r.village_name):''}</td><td>${esc(noteOf(i))}</td></tr>`});
+ const css="@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{font-family:'Sarabun','Noto Sans Thai','TH Sarabun New',Tahoma,sans-serif;color:#000;margin:0}h1{font-size:17pt;margin:0 0 2px}.s{font-size:11pt;margin:0 0 8px;color:#333}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #000;padding:7px 5px;vertical-align:top;overflow-wrap:anywhere;font-size:13pt}th{background:#eee;text-align:center}.n{font-size:10pt;padding:7px 1px;white-space:nowrap}thead{display:table-header-group}tr{page-break-inside:avoid}tr.g td{background:#e6ecfa;font-weight:700;padding:5px}.c{text-align:center}";
+ const d=new Date(),dt=d.getDate()+'/'+(d.getMonth()+1)+'/'+(d.getFullYear()+543);
+ const html=`<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>ข้อมูลท้องถิ่น สภ.ลำปลายมาศ</title><style>${css}</style></head><body><h1>ข้อมูลท้องถิ่น สภ.ลำปลายมาศ : ${esc(label)}</h1><p class="s">${area?esc(area)+' · ':''}จำนวน ${a.length} รายการ · พิมพ์เมื่อ ${dt}</p><table><colgroup>${cols.map(c=>`<col style="width:${c[1]}%">`).join('')}</colgroup><thead><tr>${cols.map((c,k)=>`<th${k?'':' class="n"'}>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></body></html>`;
+ const w=window.open('','_blank');if(!w)return toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ กรุณาอนุญาตป๊อปอัพ');
+ w.document.write(html);w.document.close();setTimeout(()=>{w.focus();w.print()},600)}
+/* ---- แสดงชื่อบนไอคอนเมื่อซูมใกล้ ---- */
+let NEAR=null;const nearLayer=L.layerGroup().addTo(map);
+const lblZoom=()=>$('#map').classList.toggle('zl',map.getZoom()>=15||!!NEAR);map.on('zoomend',lblZoom);lblZoom();
+/* ---- ตำแหน่งปัจจุบัน + รัศมี (ค่าเริ่มต้น 2 กม.) พร้อมรายชื่อ ระยะห่าง นำทาง ---- */
+function nearMe(){if(!navigator.geolocation)return toast('อุปกรณ์ไม่รองรับ GPS');toast('กำลังหาตำแหน่งปัจจุบัน...');
+ navigator.geolocation.getCurrentPosition(p=>{if(!ME)locate(true);showNear([p.coords.latitude,p.coords.longitude],2)},()=>toast('ไม่ได้รับอนุญาต GPS'),{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
+function showNear(ll,km){NEAR={ll,km};FOLLOW=false;nearLayer.clearLayers();map.closePopup();
+ const c=L.circle(ll,{radius:km*1000,color:'#2563eb',weight:2,dashArray:'6',fillOpacity:.06}).addTo(nearLayer);
+ L.circleMarker(ll,{radius:7,color:'#fff',weight:2,fillColor:'#0ea5e9',fillOpacity:1}).addTo(nearLayer);
+ const a=ITEMS.filter(vis).map(i=>({i,p:pos(i)})).filter(x=>x.p).map(x=>({i:x.i,p:x.p,d:dist(ll,x.p)})).filter(x=>x.d<=km).sort((x,y)=>x.d-y.d);
+ const np=$('#nearp');np.style.display='block';
+ np.innerHTML=`<button class="xb" onclick="nearClose()">✕</button><div class="row" style="justify-content:space-between;align-items:center;margin:0 0 4px"><b>ในรัศมี ${km} กม. (${a.length} จุด)</b><span><select onchange="showNear(NEAR.ll,+this.value)">${[1,2,3,5].map(k=>`<option ${k===km?'selected':''}>${k}</option>`).join('')}</select> กม.</span></div>`+
+ (a.map(x=>{const i=x.i;return `<div class="it"><b>${icoOf(i.kind,i.cat)} ${esc(i.name)}</b> <span class="tag" style="background:${i.color}">${esc(i.cat)}</span><br><small>ห่าง ${x.d.toFixed(2)} กม.${i.ll?'':' (พิกัดกลางหมู่บ้าน)'} · ต.${esc(i.r.subdistrict)} หมู่ ${esc(i.r.moo)}</small><div class="row"><a class="btn ln" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${x.p[0]},${x.p[1]}">นำทาง</a>${i.phone?`<a class="btn ln" href="tel:${esc(i.phone.split(',')[0].trim())}">โทร</a>`:''}<button class="g" onclick="goTo(${ITEMS.indexOf(i)})">ดูบนแผนที่</button></div></div>`}).join('')||'<small>ไม่พบรายการในรัศมีนี้</small>');
+ const wide=innerWidth>=900;
+ map.fitBounds(c.getBounds(),{paddingTopLeft:wide?[380,20]:[10,np.offsetHeight+62],paddingBottomRight:[10,wide?110:120],maxZoom:MAXZ});
+ render();lblZoom()}
+function nearClose(){NEAR=null;nearLayer.clearLayers();$('#nearp').style.display='none';lblZoom()}
 if(sessionStorage.msg){$('#le').textContent=sessionStorage.msg;sessionStorage.removeItem('msg')}
-fetch(API_URL).then(r=>r.json()).then(j=>{$('#ver').textContent='หน้าเว็บ v8 / เซิร์ฟเวอร์ '+(j.version||'เก่า (ยังไม่ได้ Deploy New version)')}).catch(()=>{$('#ver').textContent='หน้าเว็บ v8 / ติดต่อเซิร์ฟเวอร์ไม่ได้ (ตรวจลิงค์ และตั้ง Who has access = Anyone)'});
+fetch(API_URL).then(r=>r.json()).then(j=>{$('#ver').textContent='หน้าเว็บ v13 / เซิร์ฟเวอร์ '+(j.version||'เก่า (ยังไม่ได้ Deploy New version)')}).catch(()=>{$('#ver').textContent='หน้าเว็บ v13 / ติดต่อเซิร์ฟเวอร์ไม่ได้ (ตรวจลิงค์ และตั้ง Who has access = Anyone)'});
 function loginToggle(){const b=$('#lbox'),o=b.style.display!=='block';b.style.display=o?'block':'none';if(o)$('#lu').focus()}
 if($('#le').textContent)loginToggle();
 if(TOKEN&&USER)start();
@@ -352,7 +551,7 @@ if(TOKEN&&USER)start();
 /* ---- ร้องเรียนภาคประชาชน (แยกจากระบบแผนที่) ---- */
 (()=>{
 const $=s=>document.querySelector(s);
-const FIELDS=['target_name','target_nickname','behavior_detail','address','lat_lng','informant_first_name','informant_phone'];
+const FIELDS=['target_title','informant_title','target_name','target_nickname','behavior_detail','address','lat_lng','informant_first_name','informant_phone'];
 const TYPES=['ยาเสพติด','อาวุธปืน','หมายจับ','จิตเวช','แข่งรถ','แก๊งวัยรุ่น','อื่น ๆ'];
 $('#ctypes').innerHTML=TYPES.map(t=>`<label><input type="checkbox" value="${t}">${t}</label>`).join('');
 const LLRE=/^-?\d{1,3}(\.\d+)?,\s*-?\d{1,3}(\.\d+)?$/;
