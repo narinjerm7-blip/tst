@@ -102,7 +102,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
   <div class="row"><button type="button" onclick="doLogin()">เข้าสู่ระบบ</button></div>
   <p style="font-size:12px;color:#64748b">เมื่อเข้าสู่ระบบ ระบบจะแชร์ตำแหน่ง GPS ของคุณให้เจ้าหน้าที่ที่ออนไลน์เห็นโดยอัตโนมัติ (กรุณากดอนุญาตการใช้ตำแหน่ง)</p>
   <p id="le" style="color:#dc2626"></p>
-  <p id="ver" style="font-size:11px;color:#94a3b8">หน้าเว็บ v13 / เซิร์ฟเวอร์: กำลังตรวจ...</p>
+  <p id="ver" style="font-size:11px;color:#94a3b8">หน้าเว็บ v14 / เซิร์ฟเวอร์: กำลังตรวจ...</p>
  </div>
 <div class="box cbox">
 <form id="cf" novalidate>
@@ -143,11 +143,12 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 /* ===== ตั้งค่าตรงนี้ ===== */
-const API_URL='https://script.google.com/macros/s/AKfycbyEeUhLBv_4eizIV7pE_g-onpkitXRIVuW4ok4G5CxjzMTyFOQSl26oz8E5hd98MdW6-A/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbymp74GdWIJR9SVr6dm_i49iRrm9MyG3Tpcz8Z25PxSkiyUs7tRpEuAKck2wDDyCItfMA/exec';
 /* ======================== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let TOKEN=sessionStorage.t||'',USER=JSON.parse(sessionStorage.u||'null'),D={},ITEMS=[],VC={},F={type:null,sub:null,moo:null},ME=null,pickCb=null;
+const LS=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+let TOKEN=LS('t'),USER=JSON.parse(LS('u')||'null'),D={},ITEMS=[],VC={},F={type:null,sub:null,moo:null},ME=null,pickCb=null;
 const LV={Viewer:1,Editor:2,Admin:3},lv=()=>USER?LV[USER.role]||0:0;
 const COL={'ยาเสพติด':'#dc2626','อาวุธปืน':'#1f2937','หมายจับ':'#7c3aed','จิตเวช':'#f97316','อื่น ๆ':'#a16207','แข่งรถ':'#eab308','แก๊งวัยรุ่น':'#c026d3','กล้อง CCTV':'#0891b2','ร้านซ่อมรถ / อู่ซ่อมรถ':'#65a30d','จุดตรวจ / จุดสกัด':'#0d9488','จุดเสี่ยง / จุดมั่วสุม':'#db2777'};
 const RISK=['ยาเสพติด','อาวุธปืน','หมายจับ','จิตเวช','แข่งรถ','แก๊งวัยรุ่น','อื่น ๆ'],LOCT=['กล้อง CCTV','ร้านซ่อมรถ / อู่ซ่อมรถ','จุดตรวจ / จุดสกัด','จุดเสี่ยง / จุดมั่วสุม'],STAT=['ปกติ','ชำรุด','เฝ้าระวัง'];
@@ -194,10 +195,10 @@ const layer=L.layerGroup().addTo(map);
 map.on('click',e=>{if(pickCb){const f=pickCb;pickCb=null;f(e.latlng.lat.toFixed(5)+', '+e.latlng.lng.toFixed(5))}});
 /* ---- auth ---- */
 async function doLogin(){try{const r=await api('login',{username:$('#lu').value.trim(),password:$('#lp').value});
- TOKEN=r.token;USER={role:r.role,name:r.name,subs:r.subs||[],types:r.types||[]};sessionStorage.t=TOKEN;sessionStorage.u=JSON.stringify(USER);$('#lp').value='';start()}catch(e){$('#le').textContent=e.message}}
-async function logout(silent){if(!silent&&TOKEN)await api('logout').catch(()=>{});TOKEN='';sessionStorage.clear();if(silent)sessionStorage.msg='เซสชันหมดอายุหรือสิทธิ์ถูกเปลี่ยน กรุณาเข้าสู่ระบบใหม่';location.reload()}
+ TOKEN=r.token;USER={role:r.role,name:r.name,subs:r.subs||[],types:r.types||[]};try{localStorage.t=TOKEN;localStorage.u=JSON.stringify(USER)}catch(e){}$('#lp').value='';start()}catch(e){$('#le').textContent=e.message}}
+async function logout(silent){if(!silent&&TOKEN)await api('logout',ME?{lat:ME.ll[0],lng:ME.ll[1]}:{}).catch(()=>{});TOKEN='';try{localStorage.removeItem('t');localStorage.removeItem('u')}catch(e){}sessionStorage.clear();if(silent)sessionStorage.msg='เซสชันหมดอายุหรือสิทธิ์ถูกเปลี่ยน กรุณาเข้าสู่ระบบใหม่';location.reload()}
 async function start(){$('#login').style.display='none';$('#fab').style.display=lv()>=2?'flex':'none';fabPerm();await reload();panel();locate(true);ping();setInterval(ping,30000)}
-async function reload(){try{D=await api('load');build();if(PLAN&&PLAN.mode==='view')planView();else render();panel();subPanel()}catch(e){toast(e.message)}}
+async function reload(){try{D=await api('load');if(D.Me){USER=Object.assign(USER||{},D.Me);try{localStorage.u=JSON.stringify(USER)}catch(e){}$('#fab').style.display=lv()>=2?'flex':'none';fabPerm()}build();if(PLAN&&PLAN.mode==='view')planView();else render();panel();subPanel()}catch(e){toast(e.message)}}
 /* ---- data ---- */
 const pll=s=>{const m=String(s||'').match(/^\s*(-?\d+(\.\d+)?)\s*,\s*(-?\d+(\.\d+)?)\s*$/);return m?[+m[1],+m[3]]:null};
 const P2=m=>{m=String(m==null?'':m).trim();return /^\d$/.test(m)?'0'+m:m};
@@ -241,7 +242,7 @@ function panel(){const p=$('#panel'),st=p.scrollTop,keys=allKeys(),lim=(((USER&&
  const grp=(t,g)=>{const ks=Object.keys(keys).filter(k=>k[0]===g);if(!ks.length)return '';
   return `<div class="fg ${(F.type===null||F.type==='grp:'+g)?'on':''}" onclick="setF('type','grp:${g}')">${t}</div><div class="fcs">`+ks.map(k=>`<span class="fc ${onT(k)?'on':''}" onclick="setF('type','${esc(k)}')">${icoOf(g,keys[k][0])} ${esc(keys[k][0])}</span>`).join('')+'</div>'};
  p.innerHTML=`<button class="xb" onclick="tp()">✕</button><b>${esc(USER?USER.name:'')}</b> <small>(${USER?USER.role:''})</small>${scopeTxt()}<div class="fh ${F.type===null?'on':''}" onclick="setF('type',null)">ประเภท (ทั้งหมด)</div>`+grp('กลุ่มเสี่ยง','R')+grp('บุคคลทั่วไป','G')+grp('สถานที่','L')+'<hr>'+
- `${lim?'':'<button onclick="planMenu()">แผนปฏิบัติการ</button>'}<button class="g" onclick="tblToggle(true);tp()">รายชื่อ (ตาราง)</button>${lim?'':'<button class="g" onclick="complaintList()">ชีทร้องเรียน</button>'}<button class="g" onclick="printList()">🖨 พิมพ์ / PDF (A4)</button><button class="g" onclick="reload()">รีเฟรชข้อมูล</button><button class="r" onclick="logout()">ออกจากระบบ</button>`;p.scrollTop=st}
+ `${lim?'':'<button onclick="planMenu()">แผนปฏิบัติการ</button>'}<button class="g" onclick="tblToggle(true);tp()">รายชื่อ (ตาราง)</button>${lim?'':'<button class="g" onclick="complaintList()">ชีทร้องเรียน</button>'}<button class="g" onclick="printList()">🖨 พิมพ์ / PDF (A4)</button><button class="g" onclick="setBase()">📌 ตั้งตำแหน่งประจำ (บ้าน/ที่ทำงาน)</button><button class="g" onclick="reload()">รีเฟรชข้อมูล</button><button class="r" onclick="logout()">ออกจากระบบ</button>`;p.scrollTop=st}
 function subPanel(){const p=$('#subp');if(!p||p.style.display!=='block')return;const st=p.scrollTop,sc=(USER&&USER.subs)||[],lim=sc.length>0;
  const on=n=>F.sub===null||nrm(F.sub)===nrm(n)||(F.sub==='__SAT'&&SAT.indexOf(nrm(n))>=0);
  const chip=n=>`<span class="fc ${on(n)?'on':''}" onclick="setF('sub','${esc(n)}')">${esc(n)}</span>`;
@@ -441,19 +442,25 @@ const onlineLayer=L.layerGroup().addTo(map),OM={};
 async function ping(){if(!TOKEN)return;if(pinging){again=true;return}pinging=true;
  try{ONLINE=await api('ping',SHARE&&ME?{lat:ME.ll[0],lng:ME.ll[1],acc:Math.round(ME.c.getRadius())}:{})}catch(e){ONLINE=[]}
  pinging=false;showOnline();if(again){again=false;ping()}}
-function userPop(u){return `<b>${esc(u.name)}</b> <small>(${esc(u.role)})</small><br><small>ความแม่นยำ ~${u.acc} ม. / อัปเดต ${u.age} วินาทีก่อน</small><br><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${u.lat},${u.lng}">นำทาง</a>`}
+function userPop(u){if(u.off)return `<b>${esc(u.name)}</b> <small>(${esc(u.role)})</small><br><small>ออฟไลน์ - ตำแหน่งประจำ (บ้าน/ที่ทำงาน)</small><br><a class="btn ln" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${u.lat},${u.lng}">นำทาง</a>`;
+ return `<b>${esc(u.name)}</b> <small>(${esc(u.role)})</small><br><small>ความแม่นยำ ~${u.acc} ม. / อัปเดต ${u.age} วินาทีก่อน</small><br><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${u.lat},${u.lng}">นำทาง</a>`}
 function showOnline(){const seen={};
  ONLINE.filter(u=>!u.me&&u.lat!==undefined).forEach(u=>{seen[u.id]=1;const ll=[u.lat,u.lng];
-  if(OM[u.id]){OM[u.id].setLatLng(ll).setPopupContent(userPop(u))}
-  else OM[u.id]=L.marker(ll,{icon:dotIcon('#16a34a','👮',30),zIndexOffset:900}).bindTooltip(esc(u.name),{permanent:true,direction:'bottom',offset:[0,14]}).bindPopup(userPop(u)).addTo(onlineLayer)});
+  const ic=u.off?dotIcon('#64748b','🏠',30):dotIcon('#16a34a','👮',30);
+  if(OM[u.id]){OM[u.id].setLatLng(ll).setIcon(ic).setPopupContent(userPop(u))}
+  else OM[u.id]=L.marker(ll,{icon:ic,zIndexOffset:900}).bindTooltip(esc(u.name),{permanent:true,direction:'bottom',offset:[0,14]}).bindPopup(userPop(u)).addTo(onlineLayer)});
  Object.keys(OM).filter(k=>!seen[k]).forEach(k=>{onlineLayer.removeLayer(OM[k]);delete OM[k]});
- $('#onb').textContent='👥 '+ONLINE.length;fillOnline()}
+ $('#onb').textContent='👥 '+ONLINE.filter(u=>!u.off).length;fillOnline()}
 function fillOnline(){const b=$('#onl');if(!b)return;
- b.innerHTML=ONLINE.map(u=>`<div class="it"><b>${esc(u.name)}</b> <small>(${esc(u.role)})${u.me?' - คุณ':''}</small><br>${u.lat===undefined?'<small>ไม่ได้แชร์ตำแหน่ง</small>':`<button class="g" onclick="goUser('${esc(u.id)}')">ดูบนแผนที่</button>`}</div>`).join('')||'<small>ยังไม่มีข้อมูล กำลังเชื่อมต่อ...</small>'}
+ b.innerHTML=ONLINE.map(u=>`<div class="it"><b>${esc(u.name)}</b> <small>(${esc(u.role)})${u.me?' - คุณ':''}${u.off?' - ออฟไลน์ (ใช้ตำแหน่งประจำ)':''}</small><br>${u.lat===undefined?'<small>ไม่ได้แชร์ตำแหน่ง</small>':`<button class="g" onclick="goUser('${esc(u.id)}')">ดูบนแผนที่</button>`}</div>`).join('')||'<small>ยังไม่มีข้อมูล กำลังเชื่อมต่อ...</small>'}
 function onlineList(){openM(`<h3>ออนไลน์ขณะนี้</h3><div id="onl"></div>`+closeBtn());fillOnline();ping()}
 function setShare(v){SHARE=v;try{localStorage.share=v?'1':'0'}catch(e){}ping()}
 function goUser(id){const u=ONLINE.find(x=>x.id===id);if(!u||u.lat===undefined)return;closeM();FOLLOW=false;map.flyTo([u.lat,u.lng],17);if(OM[id])OM[id].openPopup()}
 
+/* ---- ตั้งตำแหน่งประจำ (บ้าน/ที่ทำงาน): ใช้แสดงเมื่อออฟไลน์ ----*/
+function setBase(){if(!navigator.geolocation)return toast('อุปกรณ์ไม่รองรับ GPS');
+ navigator.geolocation.getCurrentPosition(async p=>{if(!confirm('บันทึกตำแหน่งปัจจุบันเป็น "ตำแหน่งประจำ" (บ้าน/ที่ทำงาน) ของคุณ?\nจะแสดงบนแผนที่เมื่อคุณออฟไลน์'))return;
+  try{await api('setbase',{lat:p.coords.latitude,lng:p.coords.longitude});toast('บันทึกตำแหน่งประจำแล้ว');ping()}catch(e){toast(e.message)}},()=>toast('ไม่ได้รับอนุญาต GPS'),{enableHighAccuracy:true,timeout:20000})}
 /* ---- แชร์ไลน์: ไอคอน ชื่อ : ประเภท : ตำบล หมู่ที่ ชื่อบ้าน : โทร. + ลิงก์นำทาง (เฉพาะที่มีพิกัดจริง) ---- */
 function shareLine(tbl,id){const i=ITEMS.find(x=>x.tbl===tbl&&x.id===id);if(!i)return;const r=i.r;
  const parts=[icoOf(i.kind,i.cat)+' '+nm(i),i.cat,'ต.'+r.subdistrict+' หมู่ที่ '+r.moo+(r.village_name?' '+r.village_name:'')];
@@ -542,7 +549,7 @@ function showNear(ll,km){NEAR={ll,km};FOLLOW=false;nearLayer.clearLayers();map.c
  render();lblZoom()}
 function nearClose(){NEAR=null;nearLayer.clearLayers();$('#nearp').style.display='none';lblZoom()}
 if(sessionStorage.msg){$('#le').textContent=sessionStorage.msg;sessionStorage.removeItem('msg')}
-fetch(API_URL).then(r=>r.json()).then(j=>{$('#ver').textContent='หน้าเว็บ v13 / เซิร์ฟเวอร์ '+(j.version||'เก่า (ยังไม่ได้ Deploy New version)')}).catch(()=>{$('#ver').textContent='หน้าเว็บ v13 / ติดต่อเซิร์ฟเวอร์ไม่ได้ (ตรวจลิงค์ และตั้ง Who has access = Anyone)'});
+fetch(API_URL).then(r=>r.json()).then(j=>{$('#ver').textContent='หน้าเว็บ v14 / เซิร์ฟเวอร์ '+(j.version||'เก่า (ยังไม่ได้ Deploy New version)')}).catch(()=>{$('#ver').textContent='หน้าเว็บ v14 / ติดต่อเซิร์ฟเวอร์ไม่ได้ (ตรวจลิงค์ และตั้ง Who has access = Anyone)'});
 function loginToggle(){const b=$('#lbox'),o=b.style.display!=='block';b.style.display=o?'block':'none';if(o)$('#lu').focus()}
 if($('#le').textContent)loginToggle();
 if(TOKEN&&USER)start();
