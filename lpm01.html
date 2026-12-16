@@ -103,7 +103,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
   <div class="row"><button type="button" onclick="doLogin()">เข้าสู่ระบบ</button></div>
   <p style="font-size:12px;color:#64748b">เมื่อเข้าสู่ระบบ ระบบจะแชร์ตำแหน่ง GPS ของคุณให้เจ้าหน้าที่ที่ออนไลน์เห็นโดยอัตโนมัติ (กรุณากดอนุญาตการใช้ตำแหน่ง)</p>
   <p id="le" style="color:#dc2626"></p>
-  <p id="ver" style="font-size:11px;color:#94a3b8">หน้าเว็บ v16 / เซิร์ฟเวอร์: กำลังตรวจ...</p>
+  <p id="ver" style="font-size:11px;color:#94a3b8">หน้าเว็บ v17 / เซิร์ฟเวอร์: กำลังตรวจ...</p>
  </div>
 <div class="box cbox">
 <form id="cf" novalidate>
@@ -144,7 +144,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 /* ===== ตั้งค่าตรงนี้ ===== */
-const API_URL='https://script.google.com/macros/s/AKfycbyk-piphsrwcIF_orueIxw-lvbj7CVmJBnXASxZuto_rbpfcIRgU4EDnHpYyV16h6MGAg/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbxaAYVykvGrllWb8FaYNbOhtxWQhduvZwJeP-FPjWKNxO3-P6lR2pMsfF7u-Lxmm_qnCg/exec';
 /* ======================== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -173,7 +173,9 @@ function visArea(i){const sb=nrm(i.r.subdistrict);
  if(F.sub){if(F.sub==='__SAT'){if(SAT.indexOf(sb)<0)return false}else if(F.sub==='__OUT'){if(KNOWN.indexOf(sb)>=0)return false}else if(nrm(F.sub)!==sb)return false}
  if(F.moo&&P2(i.r.moo)!==F.moo)return false;
  return true}
-function vis(i){if(F.type&&F.type!==i.key&&F.type!=='grp:'+i.kind)return false;return visArea(i)}
+const ALIAS={'G:ผญ.':'G:ผู้ใหญ่บ้าน','G:กน.':'G:กำนัน'}; // ข้อมูลเก่าที่พิมพ์เต็ม นับรวมกับ ผญ./กน.
+const typeHit=(sel,key)=>sel.indexOf(key)>=0||sel.some(k=>ALIAS[k]===key);
+function vis(i){if(F.type&&!typeHit(F.type,i.key))return false;return visArea(i)}
 const zoomMax=ll=>map.flyTo(ll,MAXZ,{duration:.9});
 const uniq=a=>[...new Set(a.filter(x=>x&&String(x).trim()).map(x=>String(x).trim()))];
 const scT=(arr,label)=>{const t=(USER&&USER.types)||[];return(!t.length||t.indexOf(label)>=0)?arr:arr.filter(x=>t.indexOf(x)>=0)};
@@ -245,12 +247,15 @@ function tp(){const p=$('#panel'),o=p.style.display!=='block';p.style.display=o?
 function tsub(){const p=$('#subp'),o=p.style.display!=='block';p.style.display=o?'block':'none';$('#panel').style.display='none';if(o)subPanel()}
 function allKeys(){const keys={};ITEMS.forEach(i=>keys[i.key]=[i.cat,i.color]);
  RISK.forEach(c=>keys['R:'+c]=keys['R:'+c]||[c,COL[c]]);LOCT.forEach(c=>keys['L:'+c]=keys['L:'+c]||[c,COL[c]]);POSDEF.forEach(c=>keys['G:'+c]=keys['G:'+c]||[c,'#2563eb']);
- Object.keys(keys).forEach(k=>{if(!keyOk(k))delete keys[k]});return keys}
-const onT=k=>F.type===null||F.type===k||F.type==='grp:'+k[0];
-function setF(d,v){F[d]=v;render();panel();subPanel()}
+ delete keys['G:กำนัน'];delete keys['G:ผู้ใหญ่บ้าน'];Object.keys(keys).forEach(k=>{if(!keyOk(k))delete keys[k]});return keys}
+const onT=k=>F.type===null||typeHit(F.type,k); // ใช้กับหน้าพิมพ์ (ไม่เลือก = ทั้งหมด)
+const selT=k=>!!F.type&&F.type.indexOf(k)>=0; // เลือกอยู่ (สีน้ำเงิน)
+function togT(k){const a=(F.type||[]).slice(),x=a.indexOf(k);x>=0?a.splice(x,1):a.push(k);setF('type',a.length?a:null)}
+function togG(g){const ks=Object.keys(allKeys()).filter(k=>k[0]===g),a=F.type||[],all=ks.every(k=>a.indexOf(k)>=0);setF('type',(all?a.filter(k=>ks.indexOf(k)<0):a.concat(ks.filter(k=>a.indexOf(k)<0))).filter(Boolean))}
+function setF(d,v){if(d==='type'&&typeof v==='string')v=[v];if(d==='type'&&v&&!v.length)v=null;F[d]=v;render();panel();subPanel()}
 function panel(){const p=$('#panel'),st=p.scrollTop,keys=allKeys(),lim=(((USER&&USER.subs)||[]).length+((USER&&USER.types)||[]).length)>0;
  const grp=(t,g)=>{const ks=Object.keys(keys).filter(k=>k[0]===g);if(!ks.length)return '';
-  return `<div class="fg ${(F.type===null||F.type==='grp:'+g)?'on':''}" onclick="setF('type','grp:${g}')">${t}</div><div class="fcs">`+ks.map(k=>`<span class="fc ${onT(k)?'on':''}" onclick="setF('type','${esc(k)}')">${icoOf(g,keys[k][0])} ${esc(keys[k][0])}</span>`).join('')+'</div>'};
+  return `<div class="fg ${ks.every(selT)?'on':''}" onclick="togG('${g}')">${t}</div><div class="fcs">`+ks.map(k=>`<span class="fc ${selT(k)?'on':''}" onclick="togT('${esc(k)}')">${icoOf(g,keys[k][0])} ${esc(keys[k][0])}</span>`).join('')+'</div>'};
  p.innerHTML=`<button class="xb" onclick="tp()">✕</button><b>${esc(USER?USER.name:'')}</b> <small>(${USER?USER.role:''})</small>${scopeTxt()}<div class="fh ${F.type===null?'on':''}" onclick="setF('type',null)">ประเภท (ทั้งหมด)</div>`+grp('กลุ่มเสี่ยง','R')+grp('บุคคลทั่วไป','G')+grp('สถานที่','L')+'<hr>'+
  `${lim&&!(D.Operation_Plans||[]).length?'':'<button onclick="planMenu()">แผนปฏิบัติการ</button>'}<button class="g" onclick="tblToggle(true);tp()">รายชื่อ (ตาราง)</button>${lim?'':'<button class="g" onclick="complaintList()">ชีทร้องเรียน</button>'}<button class="g" onclick="printList()">🖨 พิมพ์ / PDF (A4)</button><button class="g" onclick="reload()">รีเฟรชข้อมูล</button><button class="r" onclick="logout()">ออกจากระบบ</button>`;p.scrollTop=st}
 function subPanel(){const p=$('#subp');if(!p||p.style.display!=='block')return;const st=p.scrollTop,sc=(USER&&USER.subs)||[],lim=sc.length>0;
@@ -307,7 +312,7 @@ function nearby(){if(!ME)return toast('ยังไม่พบตำแหน�
 /* ---- modal / forms ---- */
 function openM(h){$('#mb').innerHTML='<button class="xb" onclick="closeM()">✕</button>'+h;$('#m').classList.add('on');hydrate($('#mb'))}function closeM(){$('#m').classList.remove('on')}
 const closeBtn=()=>'<div class="row"><button class="g" onclick="closeM()">ปิด</button></div>';
-const POSDEF=['กำนัน','ผู้ใหญ่บ้าน','ผู้ช่วยผู้ใหญ่บ้าน','อสม.','อพปร.','ตำรวจบ้าน','ชรบ.'];
+const POSDEF=['ผญ.','กน.','ผู้ช่วยผู้ใหญ่บ้าน','อสม.','อพปร.','ตำรวจบ้าน','ชรบ.'];
 const POS=()=>scT([...new Set(POSDEF.concat(D.People1_Database.map(r=>r.position)))],'บุคคล');
 const optSub=()=>(USER&&USER.subs&&USER.subs.length)?USER.subs.slice():uniq(SUBORDER.concat((D.Village_Master||[]).map(v=>v.subdistrict),ITEMS.map(i=>i.r.subdistrict)));
 const optMoo=sub=>{let a=(D.Village_Master||[]).filter(v=>!sub||v.subdistrict===sub).map(v=>P2(v.moo));if(!a.length)a=Array.from({length:20},(_,k)=>P2(k+1));return uniq(a).sort((x,y)=>x-y)};
@@ -532,7 +537,7 @@ function printList(){tp();const keys=allKeys();
 function prSet(on){document.querySelectorAll('.prk').forEach(b=>b.checked=!!on)}
 function prGrp(g){const bs=[...document.querySelectorAll('.prk')].filter(b=>b.value[0]===g),all=bs.every(b=>b.checked);bs.forEach(b=>b.checked=!all)}
 function printGo(){const sel=new Set([...document.querySelectorAll('.prk:checked')].map(b=>b.value));if(!sel.size)return toast('ติ๊กเลือกประเภทอย่างน้อย 1 อย่าง');
- const a=ITEMS.filter(i=>sel.has(i.key)&&visArea(i));if(!a.length)return toast('ไม่มีรายการตามประเภท/พื้นที่ที่เลือก');closeM();
+ const sl=[...sel],a=ITEMS.filter(i=>typeHit(sl,i.key)&&visArea(i));if(!a.length)return toast('ไม่มีรายการตามประเภท/พื้นที่ที่เลือก');closeM();
  const sr=subRanks(),rk=x=>sr[x.r.subdistrict]===undefined?1e6:sr[x.r.subdistrict];
  a.sort((x,y)=>rk(x)-rk(y)||String(x.r.subdistrict).localeCompare(String(y.r.subdistrict),'th')||((parseInt(x.r.moo,10)||999)-(parseInt(y.r.moo,10)||999))||nm(x).localeCompare(nm(y),'th'));
  const cats=uniq(a.map(i=>i.cat)),label=cats.length===1?cats[0]:'('+(cats.length>4?cats.slice(0,4).join(' ')+' ฯลฯ':cats.join(' '))+')';
@@ -568,7 +573,7 @@ function showNear(ll,km){NEAR={ll,km};FOLLOW=false;nearLayer.clearLayers();map.c
  render();lblZoom()}
 function nearClose(){NEAR=null;nearLayer.clearLayers();$('#nearp').style.display='none';lblZoom()}
 if(sessionStorage.msg){$('#le').textContent=sessionStorage.msg;sessionStorage.removeItem('msg')}
-fetch(API_URL).then(r=>r.json()).then(j=>{$('#ver').textContent='หน้าเว็บ v16 / เซิร์ฟเวอร์ '+(j.version||'เก่า (ยังไม่ได้ Deploy New version)')}).catch(()=>{$('#ver').textContent='หน้าเว็บ v16 / ติดต่อเซิร์ฟเวอร์ไม่ได้ (ตรวจลิงค์ และตั้ง Who has access = Anyone)'});
+fetch(API_URL).then(r=>r.json()).then(j=>{$('#ver').textContent='หน้าเว็บ v17 / เซิร์ฟเวอร์ '+(j.version||'เก่า (ยังไม่ได้ Deploy New version)')}).catch(()=>{$('#ver').textContent='หน้าเว็บ v17 / ติดต่อเซิร์ฟเวอร์ไม่ได้ (ตรวจลิงค์ และตั้ง Who has access = Anyone)'});
 function loginToggle(){const b=$('#lbox'),o=b.style.display!=='block';b.style.display=o?'block':'none';if(o)$('#lu').focus()}
 if($('#le').textContent)loginToggle();
 if(TOKEN&&USER)start();
