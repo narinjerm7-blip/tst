@@ -88,6 +88,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 /* คอมพิวเตอร์ / จอกว้าง */
 @media(min-width:900px){:root{--th:38vh}.bar{right:auto;width:560px}#res{right:auto;width:560px}#panel{width:300px}#planp,#planv{width:360px}#nearp{right:auto;width:360px;max-height:calc(100vh - 150px)}
  #dock{left:50%;right:auto;transform:translateX(-50%)}#dock button{font-size:14px}.leaflet-bottom.leaflet-left{margin-bottom:60px}}
+.vc .vh{margin:4px 0;color:#334155}.vc .vg{margin-top:8px;border-top:1px solid #e2e8f0;padding-top:4px}.vc .vr{margin:4px 0}button.sm{padding:2px 8px;font-size:12px;border-radius:6px}
 </style></head><body>
 <div id="map"></div>
 <div class="bar"><button onclick="tp()">☰</button><button class="g" onclick="tsub()" title="ตำบล / หมู่ที่">🏘️</button><input id="q" placeholder="ค้นหา ชื่อ / เบอร์ / ประเภท / ตำบล+หมู่ เช่น ลำปลายมาศ 4" oninput="search()"></div>
@@ -102,7 +103,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
   <div class="row"><button type="button" onclick="doLogin()">เข้าสู่ระบบ</button></div>
   <p style="font-size:12px;color:#64748b">เมื่อเข้าสู่ระบบ ระบบจะแชร์ตำแหน่ง GPS ของคุณให้เจ้าหน้าที่ที่ออนไลน์เห็นโดยอัตโนมัติ (กรุณากดอนุญาตการใช้ตำแหน่ง)</p>
   <p id="le" style="color:#dc2626"></p>
-  <p id="ver" style="font-size:11px;color:#94a3b8">หน้าเว็บ v14 / เซิร์ฟเวอร์: กำลังตรวจ...</p>
+  <p id="ver" style="font-size:11px;color:#94a3b8">หน้าเว็บ v16 / เซิร์ฟเวอร์: กำลังตรวจ...</p>
  </div>
 <div class="box cbox">
 <form id="cf" novalidate>
@@ -138,16 +139,17 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 <div id="tbl"><div class="tbh"><b>รายชื่อ</b> <small id="tcnt"></small><input id="tq" placeholder="กรองรายชื่อ (ชื่อ / ตำบล / หมู่ / ประเภท)" oninput="tblRender()"><button class="g" onclick="tblAll(1)">แสดงทั้งหมด</button><button class="g" onclick="tblAll(0)">ซ่อนทั้งหมด</button><button class="r" onclick="tblToggle(false)">▼ ปิด</button></div>
 
 <div id="twrap"><table><thead><tr><th class="fl" id="th_type" onclick="setF('type',null)" title="คลิก = เลือกทุกประเภท">ประเภท</th><th class="fl" id="th_sub" onclick="setF('sub',null)" title="คลิก = เลือกทุกตำบล">ตำบล</th><th class="fl" id="th_moo" onclick="setF('moo',null)" title="คลิก = เลือกทุกหมู่">ม.</th><th>คำนำหน้า</th><th>ชื่อ</th><th>สกุล</th><th>ชื่อเล่น/นามแฝง</th><th>แก้ไข / แชร์</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
-<div id="dock"><div class="drow"><button id="tblh" onclick="tblToggle()">▲ รายชื่อ</button><button class="g" onclick="onlineList()" id="onb">👥</button><button class="g" onclick="nearMe()" title="ตำแหน่งปัจจุบัน + รัศมี 2 กม.">📍</button></div></div><div id="nearp"></div>
+<div id="dock"><div class="drow"><button class="g" onclick="onlineList()" id="onb" style="display:none">👥</button><button id="tblh" onclick="tblToggle()">▲ รายชื่อ</button><button class="g" onclick="nearMe()" title="ตำแหน่งปัจจุบัน + รัศมี 2 กม.">📍</button></div></div><div id="nearp"></div>
 <div id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 /* ===== ตั้งค่าตรงนี้ ===== */
-const API_URL='https://script.google.com/macros/s/AKfycbymp74GdWIJR9SVr6dm_i49iRrm9MyG3Tpcz8Z25PxSkiyUs7tRpEuAKck2wDDyCItfMA/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbyk-piphsrwcIF_orueIxw-lvbj7CVmJBnXASxZuto_rbpfcIRgU4EDnHpYyV16h6MGAg/exec';
 /* ======================== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+let LIVEHIDE=new Set();
 let TOKEN=LS('t'),USER=JSON.parse(LS('u')||'null'),D={},ITEMS=[],VC={},F={type:null,sub:null,moo:null},ME=null,pickCb=null;
 const LV={Viewer:1,Editor:2,Admin:3},lv=()=>USER?LV[USER.role]||0:0;
 const COL={'ยาเสพติด':'#dc2626','อาวุธปืน':'#1f2937','หมายจับ':'#7c3aed','จิตเวช':'#f97316','อื่น ๆ':'#a16207','แข่งรถ':'#eab308','แก๊งวัยรุ่น':'#c026d3','กล้อง CCTV':'#0891b2','ร้านซ่อมรถ / อู่ซ่อมรถ':'#65a30d','จุดตรวจ / จุดสกัด':'#0d9488','จุดเสี่ยง / จุดมั่วสุม':'#db2777'};
@@ -159,7 +161,7 @@ const nrm=x=>String(x||'').replace(/\u0e4d\u0e32/g,'\u0e33').trim();
 const SAT=['ลำปลายมาศ','หนองคู','โคกกลาง','บ้านยาง','หนองโดน','ผไทรินทร์','หนองกระทิง','หินโคน','โคกล่าม','โคกสะอาด'].map(nrm);
 const MORE=['ตลาดโพธิ์','บุโพธิ์','เมืองแฝก','แสลงพัน','ทะเมนชัย','หนองบัวโคก'].map(nrm),KNOWN=SAT.concat(MORE);
 const fixPhone=x=>String(x==null?'':x).replace(/(^|[\s,;\/])([1-9]\d{7,8})(?=$|[\s,;\/])/g,(m,a,b)=>a+'0'+b);
-const GLBL={R:'กลุ่มเสี่ยง',G:'บุคคล',L:'สถานที่'},TITLES=['นาย','นาง','นางสาว'];
+const GLBL={R:'กลุ่มเสี่ยง',G:'บุคคล',L:'สถานที่'},TITLES=['นาย','นาง','นางสาว','พ.ต.อ.','พ.ต.ท.','พ.ต.ต.','ร.ต.อ.','ร.ต.ท.','ร.ต.ท.(ญ)','ร.ต.ต.','ด.ต.','ด.ต.หญิง','จ.ส.ต.','ส.ต.อ.','ส.ต.ท.','ส.ต.ต.'];
 const TM=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 function thDate(x){const m=String(x||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?(+m[3])+' '+TM[+m[2]-1]+' '+(+m[1]+543):String(x||'')}
 const todayIso=()=>{const d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};
@@ -197,15 +199,16 @@ map.on('click',e=>{if(pickCb){const f=pickCb;pickCb=null;f(e.latlng.lat.toFixed(
 async function doLogin(){try{const r=await api('login',{username:$('#lu').value.trim(),password:$('#lp').value});
  TOKEN=r.token;USER={role:r.role,name:r.name,subs:r.subs||[],types:r.types||[]};try{localStorage.t=TOKEN;localStorage.u=JSON.stringify(USER)}catch(e){}$('#lp').value='';start()}catch(e){$('#le').textContent=e.message}}
 async function logout(silent){if(!silent&&TOKEN)await api('logout',ME?{lat:ME.ll[0],lng:ME.ll[1]}:{}).catch(()=>{});TOKEN='';try{localStorage.removeItem('t');localStorage.removeItem('u')}catch(e){}sessionStorage.clear();if(silent)sessionStorage.msg='เซสชันหมดอายุหรือสิทธิ์ถูกเปลี่ยน กรุณาเข้าสู่ระบบใหม่';location.reload()}
-async function start(){$('#login').style.display='none';$('#fab').style.display=lv()>=2?'flex':'none';fabPerm();await reload();panel();locate(true);ping();setInterval(ping,30000)}
-async function reload(){try{D=await api('load');if(D.Me){USER=Object.assign(USER||{},D.Me);try{localStorage.u=JSON.stringify(USER)}catch(e){}$('#fab').style.display=lv()>=2?'flex':'none';fabPerm()}build();if(PLAN&&PLAN.mode==='view')planView();else render();panel();subPanel()}catch(e){toast(e.message)}}
+async function start(){$('#login').style.display='none';$('#fab').style.display=lv()>=2?'flex':'none';$('#onb').style.display=(USER&&USER.online)?'':'none';fabPerm();await reload();panel();locate(true);ping();setInterval(ping,30000)}
+async function reload(){try{D=await api('load');if(D.Me){USER=Object.assign(USER||{},D.Me);try{localStorage.u=JSON.stringify(USER)}catch(e){}$('#fab').style.display=lv()>=2?'flex':'none';$('#onb').style.display=(USER&&USER.online)?'':'none';fabPerm()}build();syncLive();if(PLAN&&PLAN.mode==='view')planView();else render();panel();subPanel()}catch(e){toast(e.message)}}
 /* ---- data ---- */
 const pll=s=>{const m=String(s||'').match(/^\s*(-?\d+(\.\d+)?)\s*,\s*(-?\d+(\.\d+)?)\s*$/);return m?[+m[1],+m[3]]:null};
 const P2=m=>{m=String(m==null?'':m).trim();return /^\d$/.test(m)?'0'+m:m};
-function build(){ITEMS=[];VC={};['People1_Database','People2_Database','Locations_Database','Village_Master'].forEach(t=>(D[t]||[]).forEach(r=>{if(r.phone!==undefined)r.phone=fixPhone(r.phone);if(r.village_head_phone!==undefined)r.village_head_phone=fixPhone(r.village_head_phone)}));
+let HD={};const headKind=p=>{p=String(p||'').trim();return /^(ผญ\.?|ผู้ใหญ่บ้าน)$/.test(p)?1:/^(กน\.?|กำนัน)$/.test(p)?2:0};
+function build(){ITEMS=[];VC={};HD={};['People1_Database','People2_Database','Locations_Database','Village_Master'].forEach(t=>(D[t]||[]).forEach(r=>{if(r.phone!==undefined)r.phone=fixPhone(r.phone)}));
  D.Village_Master.forEach(v=>VC[v.subdistrict+P2(v.moo)]=pll(v.center_lat_lng));
  D.People1_Database.forEach(r=>{const ll=pll(r.actual_lat_lng),vid=r.subdistrict+P2(r.moo);
-  if(ll&&/กำนัน|ผู้ใหญ่บ้าน/.test(r.position)&&r.position.indexOf('ผู้ช่วย')<0)VC[vid]=ll;
+  const hk=headKind(r.position);if(ll&&hk&&(!HD[vid]||hk<HD[vid].hk)){HD[vid]={hk,ll,id:r.person_id};VC[vid]=ll}
   ITEMS.push({tbl:'People1_Database',id:r.person_id,kind:'G',cat:r.position,key:'G:'+r.position,name:(r.name_title||'')+r.first_name+' '+r.last_name+(r.nickname?' ('+r.nickname+')':''),phone:r.phone,ll,vid,color:'#2563eb',r})});
  D.People2_Database.forEach(r=>ITEMS.push({tbl:'People2_Database',id:r.person_id,kind:'R',cat:r.risk_type,key:'R:'+r.risk_type,name:(r.name_title||'')+r.first_name+' '+r.last_name+(r.nickname?' ('+r.nickname+')':''),phone:r.phone,ll:pll(r.actual_lat_lng),vid:r.subdistrict+P2(r.moo),color:COL[r.risk_type]||'#a16207',r}));
  D.Locations_Database.forEach(r=>ITEMS.push({tbl:'Locations_Database',id:r.location_id,kind:'L',cat:r.location_type,key:'L:'+r.location_type,name:r.location_name,phone:r.phone,ll:pll(r.lat_lng),vid:r.subdistrict+P2(r.moo),color:COL[r.location_type]||'#475569',r}))}
@@ -226,10 +229,17 @@ function dotIcon(c,t,s){s=s||24;return L.divIcon({className:'',html:`<div class=
 function fabToggle(){const m=$('#fabm');m.style.display=m.style.display==='flex'?'none':'flex'}
 function fabAdd(t){$('#fabm').style.display='none';form(t)}
 function render(){layer.clearLayers();const G={};if(PLAN&&PLAN.mode==='view'){PLAN.mk=[];PLAN.sel.forEach((s,k)=>{const i=itemByKey(s.k),p=i&&pos(i);if(!p)return;PLAN.mk[k]=L.marker(p,{icon:dotIcon(i.color,k+1,32),zIndexOffset:500}).bindPopup(card(i)+(s.note?`<div class="it">ผู้ปฏิบัติ: ${esc(s.note)}</div>`:''),{maxWidth:300}).addTo(layer)});return}const pp=PLAN&&PLAN.mode==='sel';
- ITEMS.filter(vis).forEach(i=>{if(i.ll){const mk=L.marker(i.ll,{icon:symIcon(i)}).bindPopup(pp?planPop([i]):card(i),{maxWidth:300,autoPan:false}).addTo(layer);if(!pp)mk.on('click',()=>zoomMax(i.ll))}else(G[i.vid]=G[i.vid]||[]).push(i)});
+ ITEMS.filter(i=>vis(i)&&!LIVEHIDE.has(i.id)).forEach(i=>{if(i.ll){const mk=L.marker(i.ll,{icon:symIcon(i)}).bindPopup(pp?planPop([i]):card(i),{maxWidth:300,autoPan:false}).addTo(layer);if(!pp)mk.on('click',()=>zoomMax(i.ll))}else(G[i.vid]=G[i.vid]||[]).push(i)});
  Object.keys(G).forEach(v=>{const c=VC[v];if(!c)return;const a=G[v].sort((x,y)=>(x.kind==='R'?0:1)-(y.kind==='R'?0:1));
   const col=a.some(x=>x.kind==='R')?'#dc2626':'#2563eb';
-  L.marker(c,{icon:dotIcon(col,a.length,32)}).bindPopup(`<b>บ้าน ${esc(a[0].r.village_name||v)}</b> <small>ยังไม่มีพิกัดจริง ${a.length} คน</small>`+(pp?planPop(a):a.map(card).join('')),{maxWidth:320,maxHeight:320}).addTo(layer)})}
+  const nr=a.filter(x=>x.kind==='R').length;
+  L.marker(c,{icon:dotIcon(col,nr||a.length,32)}).bindPopup(pp?`<b>บ้าน ${esc(a[0].r.village_name||v)}</b>`+planPop(a):vcPop(v,a),{maxWidth:320,maxHeight:340}).addTo(layer)})}
+function vcPop(v,a){const all=ITEMS.filter(x=>x.vid===v),h=HD[v],hi=h&&ITEMS.find(x=>x.tbl==='People1_Database'&&x.id===h.id);
+ let s=`<div class="vc"><b>บ้าน ${esc(a[0].r.village_name||v)}</b><div class="vh">`+(hi?`📍 พิกัดของบ้าน${h.hk===1?'ผู้ใหญ่บ้าน':'กำนัน'} <b>${esc(hi.name)}</b> <button class="sm" onclick="showDetail('${hi.tbl}','${esc(hi.id)}')">รายละเอียด</button>`:'📍 พิกัดกลางหมู่บ้าน')+`</div>`;
+ s+=`<div>ยังไม่มีพิกัด <b>${a.length}</b> ราย จากทั้งหมด <b>${all.length}</b> ราย</div>`;
+ const g={};a.forEach(i=>(g[i.kind+'|'+i.cat]=g[i.kind+'|'+i.cat]||[]).push(i));
+ Object.keys(g).sort((x,y)=>'RGL'.indexOf(x[0])-'RGL'.indexOf(y[0])).forEach(k=>{const l=g[k];s+=`<div class="vg"><b>${icoOf(l[0].kind,l[0].cat)} ${esc(l[0].cat)}</b> <small>(${l.length})</small></div>`+l.map((i,n)=>`<div class="vr">${n+1}. ${esc(i.name)} <button class="sm" onclick="showDetail('${i.tbl}','${esc(i.id)}')">รายละเอียด</button></div>`).join('')});
+ return s+'</div>'}
 /* ---- panel ---- */
 function tp(){const p=$('#panel'),o=p.style.display!=='block';p.style.display=o?'block':'none';$('#subp').style.display='none'}
 function tsub(){const p=$('#subp'),o=p.style.display!=='block';p.style.display=o?'block':'none';$('#panel').style.display='none';if(o)subPanel()}
@@ -242,7 +252,7 @@ function panel(){const p=$('#panel'),st=p.scrollTop,keys=allKeys(),lim=(((USER&&
  const grp=(t,g)=>{const ks=Object.keys(keys).filter(k=>k[0]===g);if(!ks.length)return '';
   return `<div class="fg ${(F.type===null||F.type==='grp:'+g)?'on':''}" onclick="setF('type','grp:${g}')">${t}</div><div class="fcs">`+ks.map(k=>`<span class="fc ${onT(k)?'on':''}" onclick="setF('type','${esc(k)}')">${icoOf(g,keys[k][0])} ${esc(keys[k][0])}</span>`).join('')+'</div>'};
  p.innerHTML=`<button class="xb" onclick="tp()">✕</button><b>${esc(USER?USER.name:'')}</b> <small>(${USER?USER.role:''})</small>${scopeTxt()}<div class="fh ${F.type===null?'on':''}" onclick="setF('type',null)">ประเภท (ทั้งหมด)</div>`+grp('กลุ่มเสี่ยง','R')+grp('บุคคลทั่วไป','G')+grp('สถานที่','L')+'<hr>'+
- `${lim?'':'<button onclick="planMenu()">แผนปฏิบัติการ</button>'}<button class="g" onclick="tblToggle(true);tp()">รายชื่อ (ตาราง)</button>${lim?'':'<button class="g" onclick="complaintList()">ชีทร้องเรียน</button>'}<button class="g" onclick="printList()">🖨 พิมพ์ / PDF (A4)</button><button class="g" onclick="setBase()">📌 ตั้งตำแหน่งประจำ (บ้าน/ที่ทำงาน)</button><button class="g" onclick="reload()">รีเฟรชข้อมูล</button><button class="r" onclick="logout()">ออกจากระบบ</button>`;p.scrollTop=st}
+ `${lim&&!(D.Operation_Plans||[]).length?'':'<button onclick="planMenu()">แผนปฏิบัติการ</button>'}<button class="g" onclick="tblToggle(true);tp()">รายชื่อ (ตาราง)</button>${lim?'':'<button class="g" onclick="complaintList()">ชีทร้องเรียน</button>'}<button class="g" onclick="printList()">🖨 พิมพ์ / PDF (A4)</button><button class="g" onclick="reload()">รีเฟรชข้อมูล</button><button class="r" onclick="logout()">ออกจากระบบ</button>`;p.scrollTop=st}
 function subPanel(){const p=$('#subp');if(!p||p.style.display!=='block')return;const st=p.scrollTop,sc=(USER&&USER.subs)||[],lim=sc.length>0;
  const on=n=>F.sub===null||nrm(F.sub)===nrm(n)||(F.sub==='__SAT'&&SAT.indexOf(nrm(n))>=0);
  const chip=n=>`<span class="fc ${on(n)?'on':''}" onclick="setF('sub','${esc(n)}')">${esc(n)}</span>`;
@@ -364,16 +374,21 @@ async function setStat(id,s){try{await api('save',{table:'Intake_Sheet',data:{co
 let PLAN=null;
 const K=i=>i.tbl+'|'+i.id,itemByKey=k=>ITEMS.find(i=>K(i)===k),hay=i=>(Object.values(i.r).join(' ')+' '+i.cat).toLowerCase();
 const selOf=i=>PLAN&&PLAN.sel.find(s=>s.k===K(i));
+const scopedU=()=>(((USER&&USER.subs)||[]).length+((USER&&USER.types)||[]).length)>0;
 function planMenu(){$('#panel').style.display='none';
  const ps=(D.Operation_Plans||[]).slice().sort((a,b)=>b.operation_date.localeCompare(a.operation_date));
- openM('<h3>แผนปฏิบัติการ</h3>'+(lv()>=2?'<button class="ok" onclick="planNew()">+ สร้างแผนใหม่</button>':'')+'<h4>แผนที่บันทึกไว้</h4>'+(ps.map(p=>`<div class="it" style="cursor:pointer" onclick="planOpen('${esc(p.plan_id)}')"><b>${esc(p.operation_date)}</b> ${esc(p.plan_name)} <small>${esc(p.plan_id)}</small></div>`).join('')||'<small>ยังไม่มีแผน</small>')+closeBtn())}
-function planNew(){closeM();PLAN={mode:'sel',id:'',date:'',name:'',sel:[]};planSel()}
+ openM('<h3>แผนปฏิบัติการ</h3>'+(lv()>=2&&!scopedU()?'<button class="ok" onclick="planNew()">+ สร้างแผนใหม่</button>':'')+'<h4>แผนที่บันทึกไว้</h4>'+(ps.map(p=>`<div class="it" style="cursor:pointer" onclick="planOpen('${esc(p.plan_id)}')"><b>${esc(p.operation_date)}</b> ${esc(p.plan_name)} <small>${esc(p.plan_id)}</small></div>`).join('')||'<small>ยังไม่มีแผน</small>')+closeBtn())}
+function planNew(){closeM();PLAN={mode:'sel',id:'',date:'',name:'',sel:[],off:[]};planSel()}
 function planOpen(id){const p=D.Operation_Plans.find(x=>x.plan_id===id);if(!p)return;
  const its=D.Operation_Plan_Items.filter(x=>x.plan_id===id).sort((a,b)=>(+a.sequence_number)-(+b.sequence_number));
- PLAN={mode:'view',id,date:p.operation_date,name:p.plan_name,sel:its.map(x=>({k:x.target_type+'|'+x.target_id,note:x.operator_name}))};closeM();planView()}
+ PLAN={mode:'view',id,date:p.operation_date,name:p.plan_name,off:String(p.officers||'').split(',').map(x=>x.trim()).filter(Boolean),sel:its.map(x=>({k:x.target_type+'|'+x.target_id,note:x.operator_name}))};closeM();planView();ping()}
 function planSel(){const p=$('#planp');p.style.display='block';$('#planv').style.display='none';
- p.innerHTML=`<button class="xb" onclick="planClose()">✕</button><h4 style="margin:0 0 6px">${PLAN.id?'แก้ไข':'สร้าง'}แผนปฏิบัติการ</h4><div class="fld"><label>วันที่ปฏิบัติการ*</label><input type="date" id="pd" value="${esc(PLAN.date)}" onchange="planList()"></div><div class="fld"><label>ชื่อแผน</label><input id="pn" value="${esc(PLAN.name)}"></div><div class="fld"><label>ค้นหารายชื่อ (หรือแตะหมุดบนแผนที่เพื่อเลือก)</label><input id="ps" oninput="planList()" placeholder="พิมพ์ชื่อ / ตำบล / ประเภท"></div><div id="pl"></div><div class="row"><button class="ok" onclick="planConfirm()">ยืนยัน</button><button class="g" onclick="planClose()">ยกเลิก</button></div>`;
- planList();render()}
+ p.innerHTML=`<button class="xb" onclick="planClose()">✕</button><h4 style="margin:0 0 6px">${PLAN.id?'แก้ไข':'สร้าง'}แผนปฏิบัติการ</h4><div class="fld"><label>วันที่ปฏิบัติการ*</label><input type="date" id="pd" value="${esc(PLAN.date)}" onchange="planList()"></div><div class="fld"><label>ชื่อแผน</label><input id="pn" value="${esc(PLAN.name)}"></div><div class="fld"><label>เจ้าหน้าที่ปฏิบัติการ (พิมพ์ค้นหา แล้วติ๊กถูกหน้าชื่อ)</label><input id="po" oninput="offList()" placeholder="พิมพ์ชื่อเจ้าหน้าที่"><div id="ol"></div></div><div class="fld"><label>ค้นหารายชื่อ (หรือแตะหมุดบนแผนที่เพื่อเลือก)</label><input id="ps" oninput="planList()" placeholder="พิมพ์ชื่อ / ตำบล / ประเภท"></div><div id="pl"></div><div class="row"><button class="ok" onclick="planConfirm()">ยืนยัน</button><button class="g" onclick="planClose()">ยกเลิก</button></div>`;
+ planList();offList();render()}
+function offList(){const b=$('#ol');if(!b)return;const q=($('#po').value||'').trim().toLowerCase(),on=PLAN.off.map(x=>x.toLowerCase());
+ const a=(D.Staff||[]).filter(s=>on.indexOf(s.user.toLowerCase())>=0||(q&&(s.name+' '+s.user).toLowerCase().indexOf(q)>=0));
+ b.innerHTML=a.map(s=>`<label class="it" style="display:block"><input type="checkbox" ${on.indexOf(s.user.toLowerCase())>=0?'checked':''} onchange="offTog('${esc(s.user)}')"> <b>${esc(s.name)}</b> <small>${esc(s.role)}</small></label>`).join('')||'<small>พิมพ์ค้นหาชื่อเจ้าหน้าที่</small>'}
+function offTog(u){const k=u.toLowerCase(),x=PLAN.off.findIndex(y=>y.toLowerCase()===k);x>=0?PLAN.off.splice(x,1):PLAN.off.push(u);offList()}
 function planList(){const b=$('#pl');if(!b)return;
  if(!$('#pd').value){b.innerHTML='<small>เลือกวันที่ปฏิบัติการก่อน</small>';return}
  const q=$('#ps').value.trim().toLowerCase(),sk=PLAN.sel.map(s=>s.k);
@@ -387,12 +402,12 @@ function planConfirm(){PLAN.date=$('#pd').value;PLAN.name=$('#pn').value.trim();
  PLAN.mode='view';$('#planp').style.display='none';planView()}
 function planView(){render();const rows=PLAN.sel.map((s,k)=>{const i=itemByKey(s.k);if(!i)return '';return `<div class="it" style="cursor:pointer" onclick="planGo(${k})"><b>${k+1}.</b> ${esc(i.name)}<br><small>หมู่ที่ ${esc(i.r.moo)} ต.${esc(i.r.subdistrict)}${i.ll?'':' (พิกัดกลางหมู่บ้าน)'}</small>${s.note?`<br>${esc(s.note)}`:''}</div>`}).join('');
  const v=$('#planv');v.style.display='block';$('#planp').style.display='none';
- v.innerHTML=`<button class="xb" onclick="planClose()">✕</button><b>แผนปฏิบัติการวันที่ ${esc(PLAN.date)}</b>${PLAN.name?`<br><small>${esc(PLAN.name)}</small>`:''}${rows}<div class="row">${lv()>=2?'<button onclick="planEdit()">แก้ไข</button><button class="ok" onclick="planSave()">บันทึก</button>':''}<button class="g" onclick="planClose()">ปิด</button></div>`;
+ v.innerHTML=`<button class="xb" onclick="planClose()">✕</button><b>แผนปฏิบัติการวันที่ ${esc(PLAN.date)}</b>${PLAN.name?`<br><small>${esc(PLAN.name)}</small>`:''}${PLAN.off&&PLAN.off.length?`<br><small>เจ้าหน้าที่: ${PLAN.off.map(x=>{const t=(D.Staff||[]).find(s=>s.user.toLowerCase()===x.toLowerCase());return esc(t?t.name:x)}).join(', ')}</small>`:''}${rows}<div class="row">${lv()>=2&&!scopedU()?'<button onclick="planEdit()">แก้ไข</button><button class="ok" onclick="planSave()">บันทึก</button>':''}<button class="g" onclick="planClose()">ปิด</button></div>`;
  const pts=PLAN.sel.map(s=>itemByKey(s.k)).filter(Boolean).map(pos).filter(Boolean);if(pts.length)map.fitBounds(pts,{paddingTopLeft:[300,60],paddingBottomRight:[40,40],maxZoom:17})}
 function planGo(k){const m=PLAN.mk&&PLAN.mk[k];if(m){map.flyTo(m.getLatLng(),17);setTimeout(()=>m.openPopup(),700)}}
 function planEdit(){PLAN.mode='sel';planSel()}
-function planClose(){PLAN=null;$('#planp').style.display='none';$('#planv').style.display='none';render()}
-async function planSave(){try{const d=await api('saveplan',{data:{plan_id:PLAN.id,operation_date:PLAN.date,plan_name:PLAN.name,items:PLAN.sel.map(s=>{const i=itemByKey(s.k);return i?{target_type:i.tbl,target_id:i.id,operator_name:s.note}:null}).filter(Boolean)}});PLAN.id=d.id;toast('บันทึกแผนแล้ว');await reload()}catch(e){toast(e.message)}}
+function planClose(){PLAN=null;$('#planp').style.display='none';$('#planv').style.display='none';render();showOnline();ping()}
+async function planSave(){try{const d=await api('saveplan',{data:{plan_id:PLAN.id,operation_date:PLAN.date,plan_name:PLAN.name,officers:(PLAN.off||[]).join(','),items:PLAN.sel.map(s=>{const i=itemByKey(s.k);return i?{target_type:i.tbl,target_id:i.id,operator_name:s.note}:null}).filter(Boolean)}});PLAN.id=d.id;toast('บันทึกแผนแล้ว');await reload()}catch(e){toast(e.message)}}
 /* ---- ตารางรายชื่อใต้แผนที่ (ปิดไว้เป็นค่าปกติ) ---- */
 const SUBORDER=SAT.concat(MORE);
 let TBL=false;
@@ -440,27 +455,31 @@ let ONLINE=[],SHARE=true,pinging=false,again=false;
 
 const onlineLayer=L.layerGroup().addTo(map),OM={};
 async function ping(){if(!TOKEN)return;if(pinging){again=true;return}pinging=true;
- try{ONLINE=await api('ping',SHARE&&ME?{lat:ME.ll[0],lng:ME.ll[1],acc:Math.round(ME.c.getRadius())}:{})}catch(e){ONLINE=[]}
+ try{ONLINE=await api('ping',Object.assign(SHARE&&ME?{lat:ME.ll[0],lng:ME.ll[1],acc:Math.round(ME.c.getRadius())}:{},{plan:(PLAN&&PLAN.mode==='view'&&PLAN.id)||''}))}catch(e){ONLINE=[]}
  pinging=false;showOnline();if(again){again=false;ping()}}
 function userPop(u){if(u.off)return `<b>${esc(u.name)}</b> <small>(${esc(u.role)})</small><br><small>ออฟไลน์ - ตำแหน่งประจำ (บ้าน/ที่ทำงาน)</small><br><a class="btn ln" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${u.lat},${u.lng}">นำทาง</a>`;
  return `<b>${esc(u.name)}</b> <small>(${esc(u.role)})</small><br><small>ความแม่นยำ ~${u.acc} ม. / อัปเดต ${u.age} วินาทีก่อน</small><br><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${u.lat},${u.lng}">นำทาง</a>`}
+const nk=x=>String(x||'').replace(/[\s.]/g,'');
+function liveItems(){const hs=new Set();
+ ONLINE.filter(u=>u.lat!==undefined&&!u.off).forEach(u=>{const un=nk(u.name);
+  ITEMS.filter(i=>i.kind==='G').forEach(i=>{const r=i.r,fl=nk((r.first_name||'')+(r.last_name||''));
+   if((u.pid&&u.pid===i.id)||un===nk(nm(i))||(fl&&un.indexOf(fl)>=0))hs.add(i.id)})});return hs}
+function syncLive(){const hs=liveItems();if([...hs].sort().join('|')!==[...LIVEHIDE].sort().join('|')){LIVEHIDE=hs;render();return true}return false}
+const inTeam=u=>u.me||!(PLAN&&PLAN.mode==='view'&&PLAN.off&&PLAN.off.length)||PLAN.off.some(x=>x.toLowerCase()===String(u.un||'').toLowerCase());
 function showOnline(){const seen={};
- ONLINE.filter(u=>!u.me&&u.lat!==undefined).forEach(u=>{seen[u.id]=1;const ll=[u.lat,u.lng];
+ ONLINE.filter(u=>!u.me&&u.lat!==undefined&&inTeam(u)).forEach(u=>{seen[u.id]=1;const ll=[u.lat,u.lng];
   const ic=u.off?dotIcon('#64748b','🏠',30):dotIcon('#16a34a','👮',30);
   if(OM[u.id]){OM[u.id].setLatLng(ll).setIcon(ic).setPopupContent(userPop(u))}
   else OM[u.id]=L.marker(ll,{icon:ic,zIndexOffset:900}).bindTooltip(esc(u.name),{permanent:true,direction:'bottom',offset:[0,14]}).bindPopup(userPop(u)).addTo(onlineLayer)});
  Object.keys(OM).filter(k=>!seen[k]).forEach(k=>{onlineLayer.removeLayer(OM[k]);delete OM[k]});
- $('#onb').textContent='👥 '+ONLINE.filter(u=>!u.off).length;fillOnline()}
+ $('#onb').textContent='👥 '+ONLINE.filter(u=>!u.off).length;fillOnline();
+ syncLive()}
 function fillOnline(){const b=$('#onl');if(!b)return;
- b.innerHTML=ONLINE.map(u=>`<div class="it"><b>${esc(u.name)}</b> <small>(${esc(u.role)})${u.me?' - คุณ':''}${u.off?' - ออฟไลน์ (ใช้ตำแหน่งประจำ)':''}</small><br>${u.lat===undefined?'<small>ไม่ได้แชร์ตำแหน่ง</small>':`<button class="g" onclick="goUser('${esc(u.id)}')">ดูบนแผนที่</button>`}</div>`).join('')||'<small>ยังไม่มีข้อมูล กำลังเชื่อมต่อ...</small>'}
+ b.innerHTML=ONLINE.map(u=>`<div class="it"><b>${esc(u.name)}</b> <small>(${esc(u.role)})${u.me?' - คุณ':''}${u.off?' - ออฟไลน์':''}</small><br>${u.lat===undefined?'<small>ไม่ได้แชร์ตำแหน่ง</small>':`<button class="g" onclick="goUser('${esc(u.id)}')">ดูบนแผนที่</button>`}</div>`).join('')||'<small>ยังไม่มีข้อมูล กำลังเชื่อมต่อ...</small>'}
 function onlineList(){openM(`<h3>ออนไลน์ขณะนี้</h3><div id="onl"></div>`+closeBtn());fillOnline();ping()}
 function setShare(v){SHARE=v;try{localStorage.share=v?'1':'0'}catch(e){}ping()}
 function goUser(id){const u=ONLINE.find(x=>x.id===id);if(!u||u.lat===undefined)return;closeM();FOLLOW=false;map.flyTo([u.lat,u.lng],17);if(OM[id])OM[id].openPopup()}
 
-/* ---- ตั้งตำแหน่งประจำ (บ้าน/ที่ทำงาน): ใช้แสดงเมื่อออฟไลน์ ----*/
-function setBase(){if(!navigator.geolocation)return toast('อุปกรณ์ไม่รองรับ GPS');
- navigator.geolocation.getCurrentPosition(async p=>{if(!confirm('บันทึกตำแหน่งปัจจุบันเป็น "ตำแหน่งประจำ" (บ้าน/ที่ทำงาน) ของคุณ?\nจะแสดงบนแผนที่เมื่อคุณออฟไลน์'))return;
-  try{await api('setbase',{lat:p.coords.latitude,lng:p.coords.longitude});toast('บันทึกตำแหน่งประจำแล้ว');ping()}catch(e){toast(e.message)}},()=>toast('ไม่ได้รับอนุญาต GPS'),{enableHighAccuracy:true,timeout:20000})}
 /* ---- แชร์ไลน์: ไอคอน ชื่อ : ประเภท : ตำบล หมู่ที่ ชื่อบ้าน : โทร. + ลิงก์นำทาง (เฉพาะที่มีพิกัดจริง) ---- */
 function shareLine(tbl,id){const i=ITEMS.find(x=>x.tbl===tbl&&x.id===id);if(!i)return;const r=i.r;
  const parts=[icoOf(i.kind,i.cat)+' '+nm(i),i.cat,'ต.'+r.subdistrict+' หมู่ที่ '+r.moo+(r.village_name?' '+r.village_name:'')];
@@ -549,7 +568,7 @@ function showNear(ll,km){NEAR={ll,km};FOLLOW=false;nearLayer.clearLayers();map.c
  render();lblZoom()}
 function nearClose(){NEAR=null;nearLayer.clearLayers();$('#nearp').style.display='none';lblZoom()}
 if(sessionStorage.msg){$('#le').textContent=sessionStorage.msg;sessionStorage.removeItem('msg')}
-fetch(API_URL).then(r=>r.json()).then(j=>{$('#ver').textContent='หน้าเว็บ v14 / เซิร์ฟเวอร์ '+(j.version||'เก่า (ยังไม่ได้ Deploy New version)')}).catch(()=>{$('#ver').textContent='หน้าเว็บ v14 / ติดต่อเซิร์ฟเวอร์ไม่ได้ (ตรวจลิงค์ และตั้ง Who has access = Anyone)'});
+fetch(API_URL).then(r=>r.json()).then(j=>{$('#ver').textContent='หน้าเว็บ v16 / เซิร์ฟเวอร์ '+(j.version||'เก่า (ยังไม่ได้ Deploy New version)')}).catch(()=>{$('#ver').textContent='หน้าเว็บ v16 / ติดต่อเซิร์ฟเวอร์ไม่ได้ (ตรวจลิงค์ และตั้ง Who has access = Anyone)'});
 function loginToggle(){const b=$('#lbox'),o=b.style.display!=='block';b.style.display=o?'block':'none';if(o)$('#lu').focus()}
 if($('#le').textContent)loginToggle();
 if(TOKEN&&USER)start();
