@@ -757,12 +757,15 @@ $('#cagain').onclick=()=>{$('#cf').reset();if(mark){mark.remove();mark=null}$('#
 (()=>{
 const $=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TYPES=['ชิงทรัพย์ / ลักทรัพย์','อุบัติเหตุ','ขอความช่วยเหลือ','ทำร้ายร่างกาย','อื่น ๆ'];
-const DUTIES=['สายตรวจตำบล','ร้อยเวร 20','ร้อยเวร 30','พลขับ 20','พลขับ 30','จราจร','สืบสวน'];
+const DUTIES=['สายตรวจตำบล','ร้อยเวร 20','ร้อยเวร 30','พลขับ 20','พลขับ 30','จยย.เขต1','จยย.เขต2','จราจร','สืบสวน'];
 const BASE=location.href.split('#')[0].split('?')[0],CALL0='<a href="tel:044661211">044-661211 ศูนย์วิทยุ</a> · <a href="tel:0981039707">098-1039707 มือถือเจ้าหน้าที่</a>';
 const pub=async(action,p)=>{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(Object.assign({action},p))});const j=await r.json();if(!j.ok)throw new Error(j.error);return j.data};
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return ''};
 const dist=(a,b)=>{const R=6371000,r=x=>x*Math.PI/180,p=r(b.lat-a.lat),q=r(b.lng-a.lng),h=Math.sin(p/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(q/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const tel=n=>`<a href="tel:${E(String(n).replace(/[^0-9+]/g,''))}">${E(n)}</a>`;
+/* ลิงก์เว็บสาธารณะของหน้านี้ ใช้สร้างลิงก์ส่งให้เจ้าหน้าที่ (จำเป็นเมื่อเปิดจากในแอพ) */
+const PUBLIC_URL='';
+const LINKBASE=PUBLIC_URL||BASE,ext=l=>l+'&openExternalBrowser=1'; /* ให้ LINE เปิดด้วยเบราว์เซอร์ภายนอก */
 /* เสียงเตือน (เบราว์เซอร์ต้องมีการแตะหน้าจอก่อน 1 ครั้ง) */
 let AC=null,sirenT=null;
 const unlock=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
@@ -799,10 +802,16 @@ let V=null,timer=null;
 /* พิกัด สภ.ลำปลายมาศ = ตำแหน่งของผู้รับแจ้ง (ศูนย์) เสมอ ไม่ใช้ GPS จริงของคนรับแจ้ง */
 const STATION={lat:15.024528,lng:102.833571};
 function openView(role,id,key,rid,watch){if(V){clearInterval(timer);if(V.map)V.map.remove()}V={role,id,key,rid:rid||'',watch:!!watch,met:0,mk:{},fit:0};$('#emv').classList.add('on');if(role==='off'&&!V.rid&&!V.watch)return joinForm();loop()}
-function loop(){clearInterval(timer);tick();timer=setInterval(tick,6000)}
+/* กันหน้าจอดับระหว่างปฏิบัติ เพื่อให้ตำแหน่งอัปเดตต่อเนื่อง (เบราว์เซอร์ที่รองรับ) */
+const awake=()=>{if(V&&document.visibilityState==='visible'&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})};
+document.addEventListener('visibilitychange',awake);
+function loop(){awake();clearInterval(timer);tick();timer=setInterval(tick,6000)}
 function joinForm(){$('#emh').textContent='🚨 เข้าร่วมปฏิบัติเหตุ';$('#emm').style.display='none';
  const v=V;pub('emg_sync',{id:v.id,key:v.key}).then(d=>{if(V!==v||v.rid||v.watch)return;$('#emh').innerHTML=head(d);$('#emm').style.display='block';drawMap(d)}).catch(()=>{});
  $('#emb').innerHTML=`<p class="emst">เลือกหน้าที่ของคุณ</p><div class="fld"><label>หน้าที่</label><select id="j_duty">${DUTIES.map(d=>`<option>${E(d)}</option>`).join('')}</select></div><div class="fld"><label>เบอร์โทรของคุณ</label><input id="j_phone" type="tel" value="${E(ls('emgph'))}"></div><p id="j_err" style="color:#dc2626"></p><button class="eb eo big" id="j_ok">ยืนยันและเริ่มแชร์ตำแหน่ง</button><button class="eb eg big" id="j_watch">🏢 ศูนย์รับแจ้ง: ดูแผนที่อย่างเดียว (ไม่แชร์ GPS)</button>`;
+ /* เปิดอยู่ในเบราว์เซอร์ของแอพอื่นบน Android: มีปุ่มย้ายไป Chrome */
+ const ua=navigator.userAgent;
+ if(!window.AndroidApp&&/Android/.test(ua)&&/Line\/|FBAN|FBAV|; wv\)/.test(ua))$('#emb').insertAdjacentHTML('afterbegin',`<a class="eb big" style="display:block;text-align:center" href="intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;end">🌐 เปิดด้วย Chrome (แนะนำ)</a>`);
  $('#j_watch').onclick=()=>{V.watch=true;loop()};
  $('#j_ok').onclick=async()=>{const ph=$('#j_phone').value.replace(/[\s-]/g,'');try{const r=await pub('emg_join',{id:V.id,key:V.key,duty:$('#j_duty').value,phone:ph});V.rid=r.rid;ls('emgo_'+V.id,r.rid);ls('emgph',ph);loop()}catch(e){$('#j_err').textContent=e.message}}}
 async function tick(){if(!V||V.busy||(V.role==='off'&&!V.rid&&!V.watch))return;V.busy=1;
@@ -855,8 +864,8 @@ let LST=[],mini=false;
 async function poll(){if(!TOKEN||!USER||!USER.emg){$('#emgp').style.display='none';return}try{LST=await api('emg_list');inbox()}catch(e){}}
 const card=x=>{const g='https://www.google.com/maps?q='+encodeURIComponent(x.ll),id=E(x.id);
  if(x.status==='รอรับเหตุ')return `<div class="emc"><b>🚨 ${E(x.type)}</b> <small>${E(x.at.slice(11,16))} น.</small><br>${E(x.detail)}<br>โทรกลับ ${tel(x.phone)} · <a target="_blank" rel="noopener" href="${g}">ดูแผนที่</a><div><button class="eb eo" onclick="emAcc('${id}')">รับเหตุ</button><button class="eb eg" onclick="emFlag('${id}','ติดต่อไม่ได้')">ติดต่อไม่ได้</button><button class="eb er" onclick="emFlag('${id}','แจ้งเท็จ')">แจ้งเท็จ</button></div></div>`;
- const l=BASE+'?e='+x.id+'.'+x.key;
- return `<div class="emc" style="border-color:#16a34a"><b>${E(x.type)}</b> <small>รับโดย ${E(x.by)}</small><br>${tel(x.phone)} · <a target="_blank" rel="noopener" href="${g}">จุดเกิดเหตุ</a><div><button class="eb" onclick="emCopy('${l}')">คัดลอกลิงก์</button><button class="eb eo" onclick="emShare('${l}','${E(x.type)}')">ส่งเข้า LINE</button><a class="eb" target="_blank" rel="noopener" href="${l}&w=1">เปิดติดตาม (ศูนย์)</a><button class="eb er" onclick="emFlag('${id}','ปิดเหตุ')">ปิดเหตุ</button></div></div>`};
+ const l=LINKBASE+'?e='+x.id+'.'+x.key,w=BASE+'?e='+x.id+'.'+x.key;
+ return `<div class="emc" style="border-color:#16a34a"><b>${E(x.type)}</b> <small>รับโดย ${E(x.by)}</small><br>${tel(x.phone)} · <a target="_blank" rel="noopener" href="${g}">จุดเกิดเหตุ</a><div><button class="eb er" onclick="emJoin('${id}','${E(x.key)}')">🚓 เข้าร่วมปฏิบัติ (เลือกหน้าที่)</button><button class="eb" onclick="emCopy('${l}')">คัดลอกลิงก์</button><button class="eb eo" onclick="emShare('${l}','${E(x.type)}')">ส่งเข้า LINE</button><a class="eb" target="_blank" rel="noopener" href="${w}&w=1">เปิดติดตาม (ศูนย์)</a><button class="eb er" onclick="emFlag('${id}','ปิดเหตุ')">ปิดเหตุ</button></div></div>`};
 function inbox(){const p=LST.filter(x=>x.status==='รอรับเหตุ'),P=$('#emgp');
  if(!LST.length){P.style.display='none';siren(false);return}
  if(p.length){if(!sirenT)siren(true)}else siren(false);
@@ -864,11 +873,12 @@ function inbox(){const p=LST.filter(x=>x.status==='รอรับเหตุ')
  P.style.display='block';
  P.innerHTML=`<div class="emc"><b>🚨 เหตุด่วน ${p.length?p.length+' เรื่อง รอรับ':'กำลังดำเนินการ'}</b>${mute?' <small>(แตะหน้าจอเพื่อเปิดเสียงเตือน)</small>':''} <button class="eb eg" onclick="emMin()">${mini?'ขยาย':'ย่อ'}</button></div>`+(mini?'':LST.map(card).join(''))}
 window.emMin=()=>{mini=!mini;inbox()};
+window.emJoin=(id,key)=>{mini=true;inbox();openView('off',id,key,ls('emgo_'+id))};
 window.emAcc=async id=>{try{await api('emg_accept',{id});siren(false);toast('รับเหตุแล้ว กดคัดลอกลิงก์หรือส่งเข้า LINE');await poll()}catch(e){toast(e.message);poll()}};
 window.emFlag=async(id,how)=>{if(!confirm('ยืนยัน: '+how+'?'))return;try{await api('emg_flag',{id,how});await poll()}catch(e){toast(e.message)}};
-const localWarn=()=>{if(location.protocol==='file:')alert('หน้านี้เปิดจากไฟล์ในเครื่อง ลิงก์จะใช้กับเครื่องอื่นไม่ได้ ต้องนำ index.html ขึ้นเว็บ (https) ก่อน')};
-window.emCopy=l=>{localWarn();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('คัดลอกลิงก์แล้ว'),()=>prompt('คัดลอกลิงก์นี้',l))};
-window.emShare=(l,t)=>{localWarn();window.open('https://line.me/R/msg/text/?'+encodeURIComponent('🚨 เหตุด่วน: '+t+'\nกดลิงก์ ใส่หน้าที่และเบอร์โทรเพื่อรับทราบ\n'+l),'_blank')};
+const localWarn=()=>{if(/^file:|appassets\.androidplatform\.net/.test(LINKBASE))alert('ยังไม่ได้ตั้งลิงก์เว็บ (PUBLIC_URL) ลิงก์นี้จะใช้กับเครื่องอื่นไม่ได้')};
+window.emCopy=l=>{localWarn();l=ext(l);(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('คัดลอกลิงก์แล้ว'),()=>prompt('คัดลอกลิงก์นี้',l))};
+window.emShare=(l,t)=>{localWarn();l=ext(l);window.open('https://line.me/R/msg/text/?'+encodeURIComponent('🚨 เหตุด่วน: '+t+'\nกดลิงก์ ใส่หน้าที่และเบอร์โทรเพื่อรับทราบ\n'+l),'_blank')};
 /* ---- เริ่มต้น ---- */
 const P=new URLSearchParams(location.search),q=P.get('e'),w=P.get('w')==='1';
 if(q){const i=q.lastIndexOf('.'),id=q.slice(0,i);openView('off',id,q.slice(i+1),w?'':ls('emgo_'+id),w)}
