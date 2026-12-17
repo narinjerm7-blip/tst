@@ -106,7 +106,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 #emgp{position:fixed;left:0;right:0;top:0;z-index:3800;display:none;max-height:75vh;overflow:auto;padding:8px;background:#0008}
 .emc{background:#fff;color:#111;border-left:6px solid #dc2626;border-radius:10px;padding:10px 12px;margin:0 auto 8px;max-width:520px}
 /* ปรับให้พอดีมือถือ */
-@media (max-width:600px){#twrap .vn,#twrap .ln{display:block;font-size:.88em;color:#475569}#twrap td,#twrap th{padding:7px 8px}}
+@media (max-width:600px){#twrap .vn,#twrap .sn{display:block;font-size:.88em;color:#475569}#twrap td,#twrap th{padding:7px 8px}}
 #emv{height:100vh;height:100dvh}
 #emh{padding:max(10px,env(safe-area-inset-top)) 14px 10px;font-size:15px}
 #emm{min-height:38vh}
@@ -196,7 +196,7 @@ const LOGO=document.getElementById('fav').href;
 document.querySelectorAll('img.lg').forEach(e=>e.src=LOGO);
 {const a=document.createElement('link');a.rel='apple-touch-icon';a.href=LOGO;document.head.appendChild(a)}
 /* ===== ตั้งค่าตรงนี้ ===== */
-const API_URL='https://script.google.com/macros/s/AKfycbx_E12yDIHLtdjla77zjjWsJ4QWGvYfZLiISXwDO4vlp_bBYmaMlUSRYPQFtJHIGELPQQ/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbwhVedJHmGviJb9M0RIUlPgZcDxG3YSAaE84oQWHBfFCr_TSIl_2sjut82pe03ErCaf_Q/exec';
 /* ======================== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -321,7 +321,7 @@ function panel(){const p=$('#panel'),st=p.scrollTop,keys=allKeys(),lim=(((USER&&
  const grp=(t,g)=>{const ks=Object.keys(keys).filter(k=>k[0]===g);if(!ks.length)return '';
   return `<div class="fg ${ks.every(selT)?'on':''}" onclick="togG('${g}')">${t}</div><div class="fcs">`+ks.map(k=>`<span class="fc ${selT(k)?'on':''}" onclick="togT('${esc(k)}')">${icoOf(g,keys[k][0])} ${esc(keys[k][0])}</span>`).join('')+'</div>'};
  p.innerHTML=`<button class="xb" onclick="tp()">✕</button><img src="${LOGO}" width="26" height="26" alt="" style="border-radius:50%;vertical-align:middle;margin-right:6px"><b>${esc(USER?USER.name:'')}</b> <small>(${USER?USER.role:''})</small>${scopeTxt()}<div class="fh ${F.type===null?'on':''}" onclick="setF('type',null)">ประเภท (ทั้งหมด)</div>`+grp('บุคคลทั่วไป','G')+grp('กลุ่มเสี่ยง','R')+grp('สถานที่','L')+'<hr>'+
- `${lim&&!(D.Operation_Plans||[]).length?'':'<button onclick="planMenu()">แผนปฏิบัติการ</button>'}<button class="g" onclick="tblToggle(true);tp()">รายชื่อ (ตาราง)</button>${lim?'':'<button class="g" onclick="complaintList()">ชีทร้องเรียน</button>'}${lv()>=3&&!lim?'<button class="g" onclick="trackMenu()">🧭 เส้นทางเจ้าหน้าที่</button>':''}<button class="g" onclick="printList()">🖨 พิมพ์ / PDF (A4)</button><button class="g" onclick="reload()">รีเฟรชข้อมูล</button><button class="r" onclick="logout()">ออกจากระบบ</button>`;p.scrollTop=st}
+ `${lim&&!(D.Operation_Plans||[]).length?'':'<button onclick="planMenu()">แผนปฏิบัติการ</button>'}<button class="g" onclick="tblToggle(true);tp()">รายชื่อ (ตาราง)</button>${lim?'':'<button class="g" onclick="complaintList()">ชีทร้องเรียน</button>'}${lv()>=3&&!lim?'<button class="g" onclick="trackMenu()">🧭 เส้นทางเจ้าหน้าที่</button>':''}${canDash()?'<button class="g" onclick="dashboard()">📊 แดชบอร์ด</button>':''}<button class="g" onclick="printList()">🖨 พิมพ์ / PDF (A4)</button><button class="g" onclick="reload()">รีเฟรชข้อมูล</button><button class="r" onclick="logout()">ออกจากระบบ</button>`;p.scrollTop=st}
 function subPanel(){const p=$('#subp');if(!p||p.style.display!=='block')return;const st=p.scrollTop,sc=(USER&&USER.subs)||[],lim=sc.length>0;
  const on=n=>F.sub===null||nrm(F.sub)===nrm(n)||(F.sub==='__SAT'&&SAT.indexOf(nrm(n))>=0);
  const chip=n=>`<span class="fc ${on(n)?'on':''}" onclick="setF('sub','${esc(n)}')">${esc(n)}</span>`;
@@ -440,6 +440,38 @@ function addrForm(n){const r=CMP[n];FM.Addr={f:ADDR};CUR={tbl:'Addr'};
 async function addrSave(n){try{await api('save',{table:'Intake_Sheet',data:Object.assign({complaint_id:CMP[n].complaint_id},formData())});toast('บันทึกที่อยู่แล้ว');complaintList()}catch(e){toast(e.message)}}
 async function reveal(id){try{const r=await api('reveal',{id});$('#n_'+id).textContent=(r.name.trim()||'ไม่ระบุชื่อ')+(r.phone?' โทร '+r.phone:'')}catch(e){toast(e.message)}}
 async function setStat(id,s){try{await api('save',{table:'Intake_Sheet',data:{complaint_id:id,review_status:s}});toast('อัปเดตสถานะแล้ว')}catch(e){toast(e.message)}}
+/* ---- แดชบอร์ด (Admin หรือผู้ใช้ที่ติ๊ก view_dashboard) ---- */
+const canDash=()=>!!USER&&(USER.role==='Admin'||!!USER.dash);
+let DB={from:'',to:'',emg:null,cmp:null,err:{}},DBMISS=[];
+async function dashboard(){if(!canDash())return toast('ไม่มีสิทธิ์ดูแดชบอร์ด');$('#panel').style.display='none';
+ DB={from:todayIso().slice(0,4)+'-01-01',to:todayIso(),emg:null,cmp:null,err:{}};openM('<h3>📊 แดชบอร์ด</h3><small>กำลังโหลด...</small>');
+ await Promise.all([['emg','emg_stats'],['cmp','complaints']].map(async x=>{try{DB[x[0]]=await api(x[1])}catch(e){DB.err[x[0]]=e.message}}));
+ if($('#m').classList.contains('on'))dashDraw()}
+const dbIn=d=>{const x=String(d||'').slice(0,10);return (!DB.from||x>=DB.from)&&(!DB.to||x<=DB.to)};
+const dbCount=(a,f)=>{const o={};a.forEach(x=>{const k=f(x)||'ไม่ระบุ';o[k]=(o[k]||0)+1});return Object.entries(o).sort((x,y)=>y[1]-x[1])};
+const dbTable=(head,rows)=>rows.length?`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`:'<small>ไม่มีข้อมูล</small>';
+const dbSimple=(label,list)=>dbTable([label,'จำนวน'],list.map(x=>`<tr><td>${esc(x[0])}</td><td>${x[1]}</td></tr>`));
+/* แถว "ไม่มีพิกัด / ทั้งหมด": แตะเพื่อดูรายชื่อที่ยังขาด */
+function dbMissRow(label,a,bold){const no=a.filter(i=>!i.ll),n=DBMISS.push({label,list:no})-1,b=x=>bold?`<b>${x}</b>`:x;
+ return `<tr ${no.length?`style="cursor:pointer" onclick="dashMiss(${n})"`:''}><td>${b(label)}</td><td>${b(`<span style="color:${no.length?'#dc2626':'#16a34a'}">${no.length}</span> / ${a.length}`)}</td><td>${a.length?Math.round(no.length*100/a.length):0}%</td></tr>`}
+function dashMiss(n){const m=DBMISS[n];
+ openM(`<h3>ยังไม่มีพิกัด: ${esc(m.label)} (${m.list.length})</h3><div class="row" style="margin-bottom:6px"><button class="g" onclick="dashDraw()">◀ กลับแดชบอร์ด</button></div>`+
+ m.list.slice().sort((x,y)=>String(x.r.subdistrict).localeCompare(String(y.r.subdistrict),'th')||(+x.r.moo||0)-(+y.r.moo||0)).map(i=>`<div class="it"><b>${esc(i.name)}</b> <span class="tag" style="background:${i.color}">${esc(i.cat)}</span><br><small>ต.${esc(i.r.subdistrict)} หมู่ ${esc(i.r.moo)} ${esc(i.r.village_name)}</small> <button class="sm" onclick="showDetail('${i.tbl}','${esc(i.id)}')">รายละเอียด</button></div>`).join(''))}
+function dashDraw(){DBMISS=[];
+ const head=['กลุ่ม / ประเภท','ไม่มีพิกัด / ทั้งหมด','ขาด'],rows=[dbMissRow('รวมทุกกลุ่ม',ITEMS,true)];
+ ['R','G','L'].forEach(g=>{const a=ITEMS.filter(i=>i.kind===g);if(!a.length)return;rows.push(dbMissRow(GLBL[g],a,true));
+  const cat=i=>(ALIAS[i.key]||i.key).slice(2);
+  dbCount(a,cat).forEach(c=>rows.push(dbMissRow('– '+c[0],a.filter(i=>(cat(i)||'ไม่ระบุ')===c[0]))))});
+ const subs=dbCount(ITEMS,i=>i.r.subdistrict).map(s=>dbMissRow(s[0],ITEMS.filter(i=>(i.r.subdistrict||'ไม่ระบุ')===s[0])));
+ let emg;
+ if(DB.emg){const a=DB.emg.filter(x=>dbIn(x.at)),t=s=>new Date(String(s).replace(' ','T')).getTime(),w=a.map(x=>(t(x.acc)-t(x.at))/60000).filter(m=>m>=0);
+  emg=`<p>ทั้งหมด <b>${a.length}</b> เรื่อง · เวลาเฉลี่ยจากแจ้งถึงรับเหตุ <b>${w.length?(w.reduce((p,q)=>p+q,0)/w.length).toFixed(1)+' นาที':'-'}</b></p>`+dbSimple('ประเภทเหตุ',dbCount(a,x=>x.type))+dbSimple('สถานะ',dbCount(a,x=>x.status))+dbSimple('เดือน',dbCount(a,x=>String(x.at).slice(0,7)).sort().map(m=>[TM[+m[0].slice(5)-1]+' '+(+m[0].slice(0,4)+543),m[1]]))}
+ else emg=`<small style="color:#dc2626">โหลดไม่ได้: ${esc(DB.err.emg)} (ตรวจว่า Deploy Code.gs เวอร์ชันใหม่แล้ว)</small>`;
+ const cmp=DB.cmp?dbSimple('สถานะเรื่องร้องเรียน',dbCount(DB.cmp.filter(x=>dbIn(x.created_at)),x=>x.review_status)):`<small style="color:#dc2626">โหลดไม่ได้: ${esc(DB.err.cmp)}</small>`;
+ const h=t=>`<h4 style="margin:16px 0 4px">${t}</h4>`;
+ openM('<h3>📊 แดชบอร์ด</h3>'+h('📍 ยังไม่มีพิกัด (ข้อมูลปัจจุบันทั้งหมด)')+'<small>แตะแถวเพื่อดูรายชื่อ</small>'+dbTable(head,rows)+h('แยกตามตำบล')+dbTable(['ตำบล',head[1],head[2]],subs)+
+ `<div class="row" style="margin-top:16px;align-items:center">ช่วงวันที่ <input type="date" value="${DB.from}" onchange="DB.from=this.value;dashDraw()"> ถึง <input type="date" value="${DB.to}" onchange="DB.to=this.value;dashDraw()"></div>`+
+ h('🚨 เหตุด่วน')+emg+h('ร้องเรียนภาคประชาชน')+cmp+h('การดำเนินการ')+dbSimple('การดำเนินการ',dbCount((D.Case_History||[]).filter(x=>dbIn(x.case_date)),x=>x.case_type))+closeBtn())}
 let PLAN=null;
 const K=i=>i.tbl+'|'+i.id,itemByKey=k=>ITEMS.find(i=>K(i)===k),hay=i=>(Object.values(i.r).join(' ')+' '+i.cat).toLowerCase();
 const selOf=i=>PLAN&&PLAN.sel.find(s=>s.k===K(i));
@@ -509,7 +541,7 @@ function tblRender(){if(!TBL||!D.People1_Database)return;
   .sort((x,y)=>rk(x)-rk(y)||String(x.r.subdistrict).localeCompare(String(y.r.subdistrict),'th')||((parseInt(x.r.moo,10)||999)-(parseInt(y.r.moo,10)||999))||tblName(x)[0].localeCompare(tblName(y)[0],'th')||tblName(x)[1].localeCompare(tblName(y)[1],'th'));
  const w=$('#twrap'),st=w.scrollTop;
  $('#tbody').innerHTML=a.map(i=>{const k=ITEMS.indexOf(i),on=TSEL===k,r=i.r,nm2=i.kind==='L'?(r.location_name||''):((r.name_title||'')+(r.first_name||'')).trim(),ln2=i.kind==='L'?'':(r.last_name||'');
-  return `<tr class="tr ${on?'sel':''}" onclick="tblSel(${k})"><td><span class="tag" style="background:${i.color}">${icoOf(i.kind,i.cat)} ${esc(i.cat)}</span></td><td>ต.${esc(r.subdistrict)} ม.${esc(r.moo)}${r.village_name?`<span class="vn"> ${esc(r.village_name)}</span>`:''}</td><td>${esc(nm2)}${ln2?`<span class="ln"> ${esc(ln2)}</span>`:''}</td></tr>`+
+  return `<tr class="tr ${on?'sel':''}" onclick="tblSel(${k})"><td><span class="tag" style="background:${i.color}">${icoOf(i.kind,i.cat)} ${esc(i.cat)}</span></td><td>ต.${esc(r.subdistrict)} ม.${esc(r.moo)}${r.village_name?`<span class="vn"> ${esc(r.village_name)}</span>`:''}</td><td>${esc(nm2)}${ln2?`<span class="sn"> ${esc(ln2)}</span>`:''}</td></tr>`+
   (on?`<tr class="act"><td colspan="3" style="white-space:nowrap">${lv()>=2?`<button onclick="editItem('${i.tbl}','${esc(i.id)}')">แก้ไข</button> `:''}<button onclick="showDetail('${i.tbl}','${esc(i.id)}')">รายละเอียด</button> <button class="ln" onclick="shareLine('${i.tbl}','${esc(i.id)}')">แชร์</button> <button class="g" onclick="tblGo(${k})">📍 แสดงที่ตั้งในแผนที่</button></td></tr>`:'')}).join('')||'<tr><td colspan="3"><small>ไม่มีข้อมูลตามตัวกรอง</small></td></tr>';
  w.scrollTop=st;$('#tcnt').textContent=a.length+' / '+ITEMS.length+' รายการ';$('#tall').textContent=isHid()?'รายชื่อทั้งหมด':'ซ่อนรายชื่อทั้งหมด';
  [['type','#th_type']].forEach(x=>{const e=$(x[1]);if(e)e.classList.toggle('act',F[x[0]]!==null&&!isHid())});const ea=$('#th_addr');if(ea)ea.classList.toggle('act',F.sub!==null||F.moo!==null)}
